@@ -128,6 +128,10 @@ if [ "$UPDATE" = 1 ]; then
       if [ "$from" = "$VERSION" ]; then # offered when this version arrived
         echo "  kept     $f (this project's own version)"
       else
+        old=".agents/incoming/$f"
+        if [ -f "$TARGET/$old" ] && ! ours "$TARGET/$old" "$f"; then
+          echo "  replaced $old (your changes to it are in the git history)"
+        fi
         copy "$f" ".agents/incoming/$f"
         echo "  kept     $f (the new version is in .agents/incoming/)"
         waiting=1

@@ -135,7 +135,16 @@ git -C "$p" -c user.name=t -c user.email=t@example.com commit -qm x .agents/boil
 t "update refuses an uncommitted change in incoming" not bash "$NEXT/install.sh" "$p" --update
 t "an unfinished merge in incoming survives" grep -qx "half merged" "$p/.agents/incoming/docs/agents/codex.md"
 git -C "$p" checkout -q -- .agents/incoming
-t "a committed incoming folder doesn't stop an update" bash "$NEXT/install.sh" "$p" --update
+w="$p/.agents/incoming/docs/agents/codex.md"
+again() { save "$p"; echo "0.0.1" > "$p/.agents/boilerplate-version"; save "$p"; out="$(bash "$NEXT/install.sh" "$p" --update)"; }
+cp "$ROOT/docs/agents/codex.md" "$w"
+again
+t "a committed incoming folder doesn't stop an update" cmp "$NEXT/docs/agents/codex.md" "$w"
+t "replacing an untouched template needs no warning" not says "$out" "replaced"
+echo "half merged" >> "$w"
+again
+t "update says when it replaces a committed merge" says "$out" "replaced .agents/incoming/docs/agents/codex.md"
+t "the replaced merge is in the git history" says "$(git -C "$p" show HEAD:.agents/incoming/docs/agents/codex.md)" "half merged"
 rm -r "${p:?}/.agents/incoming"
 save "$p"
 out="$(bash "$NEXT/install.sh" "$p" --update)"
