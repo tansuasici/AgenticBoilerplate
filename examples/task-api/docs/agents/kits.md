@@ -22,7 +22,7 @@ Check with `claude plugin list`. To install, run from the project root:
 claude plugin install <kit>@tansuasici --scope project
 ```
 
-If the marketplace isn't known yet, first run `claude plugin marketplace add tansuasici/claude-plugins`. This works the same when Claude Code runs another provider's model. Afterwards run `/reload-plugins` or start a new session. Each person installs once per clone: the setting in `.claude/settings.json` is shared, the installation isn't. Skills are namespaced, for example `/code-kit:debug`.
+If the marketplace isn't known yet, first run `claude plugin marketplace add tansuasici/agentic-plugins`. This works the same when Claude Code runs another provider's model. Afterwards run `/reload-plugins` or start a new session. Each person installs once per clone: the setting in `.claude/settings.json` is shared, the installation isn't. Skills are namespaced, for example `/code-kit:debug`.
 
 Use the plugins, not the kits' full file installers. Those write their own `CLAUDE.md` and refuse to share a folder.
 
@@ -34,11 +34,11 @@ A kit is installed if its skills are in `.agents/skills/`. To install, run from 
 
 | Kit | Command |
 |---|---|
-| `code-kit` | Not available yet. Tell the user, and carry on without it |
-| `design-kit` | `npx github:tansuasici/agentic-design-kit init --skills-only` |
+| `code-kit` | `npx @tansuasici/agentic-code-kit init --skills-only` |
+| `design-kit` | `npx @tansuasici/agentic-design-kit init --skills-only` |
 | `playbook-kit` | `npx @tansuasici/agentic-playbook-kit init --skills-only` |
 
-The kits' older `claude-*-kit` packages are deprecated, so don't use them. Don't install `code-kit` without `--skills-only` either: that writes its own `CLAUDE.md` and `AGENTS.md`.
+The kits' older `claude-*-kit` packages are deprecated, so don't use them. Don't leave out `--skills-only` either: the full installs write their own instruction files.
 
 Add `--upgrade` to update. This adds skills and their reference docs and leaves `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` alone. `design-kit` also creates `DESIGN_MAP.md`, and `playbook-kit` creates `playbook/`. Commit the result so the whole team has it. Start a new session if the skills don't show up.
 

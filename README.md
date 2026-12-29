@@ -112,7 +112,7 @@ Kits add detailed skills for one kind of work. During setup you choose which one
 | Interfaces, visual direction and brand | [Agentic Design Kit](https://agenticdesignkit.tansuasici.com) |
 | Issues, branches, PRs, releases and conventions | [Agentic Playbook Kit](https://agenticplaybookkit.tansuasici.com) |
 
-Claude Code installs all three as plugins. Other tools use the design and playbook kits as skills; the code kit doesn't have a skills-only install yet.
+Claude Code installs them as plugins. Other tools install them as skills. The agent does this during setup, after asking you.
 
 ## Models
 
@@ -147,6 +147,8 @@ The template in this repository stays unfilled, so `scripts/check.sh` fails here
 ```bash
 bash tests/install.test.sh
 ```
+
+A change that makes this README wrong or incomplete updates it in the same PR.
 
 PR titles follow [Conventional Commits](https://www.conventionalcommits.org), because the changelog is built from them. [RELEASING.md](RELEASING.md) explains how a version is released.
 

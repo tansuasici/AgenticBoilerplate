@@ -104,6 +104,13 @@ t "check reports incoming files" says "$(bash "$p/scripts/check.sh")" "incoming"
 # The example
 t "the example's setup is complete" bash "$ROOT/examples/task-api/scripts/check.sh"
 
+# The README describes what is here
+for s in "$ROOT"/.agents/skills/*/; do
+  t "README lists the $(basename "$s") skill" grep -q "skills/$(basename "$s")\`" "$ROOT/README.md"
+done
+missing="$(cd "$ROOT" && grep -oE '\]\([^)#]+\)' README.md | sed 's/^](//; s/)$//' | grep -v '^http' | while read -r f; do [ -e "$f" ] || echo "$f"; done)"
+t "README links to files that exist" test -z "$missing"
+
 # Release files agree
 t "help shows no code" not says "$(bash "$ROOT/install.sh" --help)" "set -euo"
 t "--version prints the version" test "$(bash "$ROOT/install.sh" --version)" = "$V"
