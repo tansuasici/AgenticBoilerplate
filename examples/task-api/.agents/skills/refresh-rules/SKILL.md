@@ -1,6 +1,6 @@
 ---
 name: refresh-rules
-description: Compare this project's agent instructions (AGENTS.md, docs/ and the verify skill) with the code as it is now, and fix what has gone out of date. Also looks for newer versions of the boilerplate and the kits. Use when asked whether the rules are still right or whether there are updates, when scripts/check.sh says they haven't been checked for a while, or after a large refactor, a framework upgrade or a change of tooling.
+description: Compare this project's agent instructions (AGENTS.md, docs/ and the verify skill) with the code as it is now, and fix what has gone out of date. Also looks for newer versions of the boilerplate and the kits. Use when asked whether the rules are still right or whether there are updates, when .agents/check.sh says they haven't been checked for a while, or after a large refactor, a framework upgrade or a change of tooling.
 ---
 
 # Refresh the rules
@@ -63,5 +63,5 @@ Tell the user what is newer and ask before updating anything. If you can't find 
 ## 6. Finish
 
 1. Write today's date to `.agents/rules-checked` as `YYYY-MM-DD`.
-2. Run `bash scripts/check.sh`.
+2. Run `bash .agents/check.sh`.
 3. Report what you corrected, what needs a decision, which code breaks a rule and where, and what you couldn't check.
