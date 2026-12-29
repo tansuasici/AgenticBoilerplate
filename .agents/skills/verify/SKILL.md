@@ -7,6 +7,8 @@ description: Check a change in this project by running it for real and trying to
 
 Commands are in the table in `AGENTS.md`.
 
+Match the effort to the change. For a small, contained change, run the tests that cover it, use it once as a user would, try the one or two inputs most likely to break it, and read the diff. Do every step in full when the change is large, hard to undo, or touches stored data, auth or an interface that others rely on.
+
 1. Run the typecheck or build, lint and tests that cover the change. Fix what fails, then run them again from the start.
 2. Exercise the change the way a user would: {{FILL: how to start the app, service or library here and drive a real flow, including any test data or login needed}}
 3. Try to break it. Use empty, huge and malformed input, do the same thing twice, and interrupt it halfway. Also cover {{FILL: the failure cases that matter most in this project}}
