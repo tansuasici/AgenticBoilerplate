@@ -55,6 +55,22 @@ sed 's/`code-kit` | no/`code-kit` | yes/' "$p/AGENTS.md" > "$p/a" && mv "$p/a" "
 t "check catches a kit that isn't enabled" not bash "$p/scripts/check.sh"
 printf '{"enabledPlugins": {"code-kit@tansuasici": true}}\n' > "$p/.claude/settings.json"
 t "check accepts it once enabled" bash "$p/scripts/check.sh"
+export CLAUDE_CONFIG_DIR="$TMP/claude"
+mkdir -p "$CLAUDE_CONFIG_DIR/plugins"
+record() { printf '{"version": 2, "plugins": {"code-kit@tansuasici": [%s]}}\n' "$1" > "$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json"; }
+warns() { says "$(bash "$p/scripts/check.sh")" "isn't installed here"; }
+t "check warns when an enabled kit isn't installed" warns
+record '{"scope": "project", "projectPath": "/somewhere/else"}'
+t "check warns when it's installed for another project" warns
+t "a missing kit doesn't fail the check" bash "$p/scripts/check.sh"
+record "{\"scope\": \"project\", \"projectPath\": \"$p\"}"
+t "check is quiet when it's installed for this project" not warns
+record '{"scope": "user"}'
+t "check is quiet when it's installed for every project" not warns
+record ''
+mkdir "$p/.agents/skills/feature-cycle" && touch "$p/.agents/skills/feature-cycle/SKILL.md"
+t "check is quiet when another tool has its skills" not warns
+rm -r "${p:?}/.agents/skills/feature-cycle"
 echo '{"mcpServers": {"tracker": {"url": "https://example.com/mcp"}}}' > "$p/.mcp.json"
 t "check catches an undocumented MCP server" not bash "$p/scripts/check.sh"
 echo '`tracker`: issues' >> "$p/AGENTS.md"

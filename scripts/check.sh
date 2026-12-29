@@ -53,6 +53,23 @@ for d in .agents/skills/*/; do
   fi
 done
 
+# Is a kit installed here? Yes if another tool's skills are in .agents/skills/, or
+# if Claude Code's record of plugins has it for this folder or for every project.
+kit_installed() { # kit_installed KIT
+  local skill
+  case "$1" in code-kit) skill=feature-cycle ;; design-kit) skill=stress-ui ;; *) skill=playbook-process ;; esac
+  [ -f ".agents/skills/$skill/SKILL.md" ] && return 0
+  command -v python3 >/dev/null 2>&1 || return 0 # can't tell, so don't warn
+  python3 -I - "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json" "$1@tansuasici" <<'PY' 2>/dev/null
+import json, os, sys
+here = os.path.realpath(".")
+for i in json.load(open(sys.argv[1]))["plugins"].get(sys.argv[2], []):
+    if i.get("scope") == "user" or os.path.realpath(i.get("projectPath") or "/") == here:
+        sys.exit(0)
+sys.exit(1)
+PY
+}
+
 if [ -f AGENTS.md ]; then
   # Files that AGENTS.md sends agents to must exist.
   while read -r ref; do
@@ -75,7 +92,8 @@ if [ -f AGENTS.md ]; then
     enabled=no
     grep -qE "\"$kit@tansuasici\"[[:space:]]*:[[:space:]]*true" .claude/settings.json 2>/dev/null && enabled=yes
     case "$used" in
-      yes) [ "$enabled" = yes ] || fail "$kit is 'yes' in AGENTS.md but not enabled in .claude/settings.json" ;;
+      yes) [ "$enabled" = yes ] || fail "$kit is 'yes' in AGENTS.md but not enabled in .claude/settings.json"
+        kit_installed "$kit" || warn "$kit is 'yes' but isn't installed here; docs/agents/kits.md says how" ;;
       no) [ "$enabled" = no ] || fail "$kit is 'no' in AGENTS.md but enabled in .claude/settings.json" ;;
       *'{{fill'*) ;; # already reported as a placeholder
       *) fail "AGENTS.md doesn't say yes or no for $kit" ;;

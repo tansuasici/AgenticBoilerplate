@@ -72,8 +72,8 @@ Read `docs/DEVELOPMENT.md`, `docs/PRODUCT.md` and `docs/SECURITY.md`, and correc
 
 | | New project | Existing project |
 |---|---|---|
-| **Stack** | Looks up the current supported versions in the official docs and agrees them with you | Follows the versions your project pins, and upgrades nothing |
-| **Code** | Creates a minimal working project with one test | Leaves your code as it is |
+| **Stack** | Looks up the current supported versions in the official docs, tries out the riskiest part, and agrees the choice with you | Follows the versions your project pins, and upgrades nothing |
+| **Code** | Creates a minimal working project with one test, a README and a `.gitignore`, and asks which license you want | Leaves your code as it is |
 | **Coding rules** | Takes them from the agreed structure and current official guidance | Derives them from your code, with an example file for each |
 | **Existing agent files** | None | Merges them; your rules win |
 
