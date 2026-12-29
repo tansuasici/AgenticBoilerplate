@@ -4,6 +4,25 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 `install.sh --update` brings a project the new shared files, but never edits the files the project filled in. When a version needs a change there, its entry says so under **For your project**.
 
+## [0.1.6](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.5...v0.1.6) (2026-12-29)
+
+
+### Features
+
+* let refresh-rules report without changing anything ([#21](https://github.com/tansuasici/AgenticBoilerplate/issues/21)) ([bc1c987](https://github.com/tansuasici/AgenticBoilerplate/commit/bc1c9874a4fb9e4896462feb4e7cd15180c75d71))
+* match the verify skill's effort to the change ([#22](https://github.com/tansuasici/AgenticBoilerplate/issues/22)) ([3354bfa](https://github.com/tansuasici/AgenticBoilerplate/commit/3354bfa756061f737c583ad6c46ab955dca097c0))
+
+
+### Bug Fixes
+
+* keep an unfinished merge when updating ([#20](https://github.com/tansuasici/AgenticBoilerplate/issues/20)) ([a6e1075](https://github.com/tansuasici/AgenticBoilerplate/commit/a6e1075d743e26127ed8aa3c5d3051e6e8f3c01f))
+
+### For your project
+
+`verify` now matches the effort to the change. The skill became your project's own file at setup, so an update doesn't change it. To get this, add the paragraph below to `.agents/skills/verify/SKILL.md`, above step 1. Nothing else is required.
+
+> Match the effort to the change. For a small, contained change, run the tests that cover it, use it once as a user would, try the one or two inputs most likely to break it, and read the diff. Do every step in full when the change is large, hard to undo, or touches stored data, auth or an interface that others rely on.
+
 ## [0.1.5](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.4...v0.1.5) (2026-12-29)
 
 

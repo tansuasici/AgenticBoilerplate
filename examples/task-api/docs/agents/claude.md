@@ -25,7 +25,6 @@ These notes add to `AGENTS.md`; they don't repeat it. Claude Code loads this fil
 ## Verifying
 
 - Put the extra effort here rather than into building. Run the real thing end to end; a successful edit or a passing typecheck is not proof.
-- Try to break your change with odd input, interruption and repeated runs.
 - Reproduce a bug before you fix it, and check that the new test fails without the fix.
 - For logic changes, list the cases and expected results in a small table. It shows gaps and makes review quick.
 - For a risky change, have a fresh subagent review it without your reasoning.
