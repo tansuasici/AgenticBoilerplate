@@ -74,8 +74,8 @@ Read `docs/DEVELOPMENT.md`, `docs/PRODUCT.md` and `docs/SECURITY.md`, and correc
 |---|---|---|
 | **Stack** | Looks up the current supported versions in the official docs, tries out the riskiest part, and agrees the choice with you | Follows the versions your project pins, and upgrades nothing |
 | **Code** | Creates a minimal working project with one test, a README and a `.gitignore`, and asks which license you want | Leaves your code as it is |
-| **Coding rules** | Takes them from the agreed structure and current official guidance | Derives them from your code, with an example file for each |
-| **Existing agent files** | None | Merges them; your rules win |
+| **Coding rules** | Takes them from the agreed structure and current official guidance | Links to the docs you already have, and derives the rest from your code, with an example file for each |
+| **Existing agent files** | None | Merges them and shows you where each rule went; your rules win |
 
 In both cases it asks about what it can't work out, marks its guesses as `Assumption:`, and helps you set up kits and MCP servers. To see whether anything is left to fill in, run:
 

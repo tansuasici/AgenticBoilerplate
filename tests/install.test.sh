@@ -70,6 +70,16 @@ t "check is quiet when it's installed for every project" not warns
 record ''
 mkdir "$p/.agents/skills/feature-cycle" && touch "$p/.agents/skills/feature-cycle/SKILL.md"
 t "check is quiet when another tool has its skills" not warns
+mkdir -p "$p/.agents/kits/code-kit"
+printf '%s\t%s\n' a .agents/skills/feature-cycle/SKILL.md > "$p/.agents/kits/code-kit/manifest"
+t "check is quiet when every skill in the kit's record is there" not says "$(bash "$p/scripts/check.sh")" "missing skills"
+printf '%s\t%s\n' b .agents/skills/debug/SKILL.md c .agents/skills/pulse/SKILL.md d .agents/skills/pulse/notes.md >> "$p/.agents/kits/code-kit/manifest"
+t "check names the skills that are gone" says "$(bash "$p/scripts/check.sh")" "missing skills: debug, pulse;"
+t "a missing skill doesn't fail the check" bash "$p/scripts/check.sh"
+rm "$p/.agents/skills/feature-cycle/SKILL.md"
+: > "$p/.agents/kits/code-kit/manifest"
+t "an empty record doesn't hide a kit that isn't installed" says "$(bash "$p/scripts/check.sh")" "isn't installed here"
+rm -r "${p:?}/.agents/kits"
 rm -r "${p:?}/.agents/skills/feature-cycle"
 echo '{"mcpServers": {"tracker": {"url": "https://example.com/mcp"}}}' > "$p/.mcp.json"
 t "check catches an undocumented MCP server" not bash "$p/scripts/check.sh"
