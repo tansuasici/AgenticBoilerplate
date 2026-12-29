@@ -150,6 +150,8 @@ Rules go out of date as the code changes. `.agents/check.sh` reminds you after 9
 Follow .agents/skills/refresh-rules/SKILL.md and tell me which rules are out of date.
 ```
 
+That only reports. Ask it to refresh the rules to have them fixed too, or name one part of the project to check just that.
+
 The same skill looks for newer versions of the boilerplate and your kits. It tells you what it finds and asks before updating anything:
 
 ```text
