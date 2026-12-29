@@ -1,82 +1,106 @@
 # AgenticBoilerplate
 
-A small set of files that gives any coding agent the same understanding of a project, and tells it which kit to use for which work. Install it, and the first agent you open fills it in from your project.
+A starting point for projects built with AI coding agents. It gives every agent the same understanding of your project: what it is, how code is written there, what must not be done, and which tools to use for which work.
 
-It works with any tool that reads `AGENTS.md`, and it holds extra notes for Claude, Codex, Gemini and, in one shared file, every other model (GLM, Kimi, DeepSeek, Qwen and so on).
+You install it once. The first agent you open studies your project and fills the files in, so the rules describe your codebase and not a generic one.
 
-## Install
+## Why use it
 
-In a new or existing project:
+- **One set of rules for every agent.** Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, Kimi CLI, Qwen Code and other tools that read `AGENTS.md` work from the same file.
+- **It fits any stack.** Nothing in it assumes a language or framework.
+- **It works for new and existing projects.** Your existing files are never overwritten.
+- **It stays small.** Agents load a short main file and open the rest only when a task needs it.
+
+## Quick start
+
+**1. Install it into your project**
 
 ```bash
 git clone https://github.com/tansuasici/AgenticBoilerplate.git
 bash AgenticBoilerplate/install.sh /path/to/your/project
 ```
 
-Nothing is overwritten. Where your project already has a file, the template waits in `.agents/incoming/` for the agent to merge. Add `--dry-run` to see what would happen.
+Add `--dry-run` to see what would happen first. For a new project, create an empty folder and use its path.
 
-Then open any agent in the project and say:
+**2. Let an agent set it up**
+
+Open any coding agent in your project and say:
 
 ```text
 Follow .agents/skills/adapt-boilerplate/SKILL.md to set up this project.
 ```
 
-- **Existing project:** the agent follows the versions and conventions the project already pins, and doesn't upgrade anything.
-- **New project:** describe what you want to build. The agent looks up the current supported versions and guidance in the official docs, agrees the stack with you, and creates a minimal working project.
+**3. Review the result**
 
-Either way it asks what it can't work out, fills in the files and helps you install the kits. `bash scripts/check.sh` passes when nothing is left to fill in. It checks form, so read `docs/DEVELOPMENT.md`, `docs/PRODUCT.md` and `docs/SECURITY.md` yourself.
+Read `docs/DEVELOPMENT.md`, `docs/PRODUCT.md` and `docs/SECURITY.md`, and correct anything that's wrong. Then commit the files so your whole team, and every agent, uses them.
 
-## What you get
+## What the agent does during setup
+
+| | New project | Existing project |
+|---|---|---|
+| **Stack** | Looks up the current supported versions in the official docs and agrees them with you | Follows the versions your project pins, and upgrades nothing |
+| **Code** | Creates a minimal working project with one test | Leaves your code as it is |
+| **Coding rules** | Takes them from the agreed structure and current official guidance | Derives them from your code, with an example file for each |
+| **Existing agent files** | None | Merges them; your rules win |
+
+In both cases it asks about what it can't work out, marks its guesses as `Assumption:`, and helps you set up kits and MCP servers. To see whether anything is left to fill in, run:
+
+```bash
+bash scripts/check.sh
+```
+
+## What's inside
 
 | File | Purpose |
 |---|---|
-| `AGENTS.md` | Shared instructions, and the only place rules are written |
-| `CLAUDE.md`, `GEMINI.md`, `.gemini/settings.json` | Lead each tool to `AGENTS.md` |
-| `.claude/settings.json` | Points Claude Code at the kit marketplace |
-| `docs/DEVELOPMENT.md` | This project's own coding rules: what to do, what not to do, and why |
-| `docs/PRODUCT.md`, `docs/DESIGN.md`, `docs/SECURITY.md` | Decisions and the reasons behind them |
-| `docs/agents/kits.md` | Which kit covers which work, and how to install it |
-| `docs/agents/mcp.md` | Which MCP servers agents may set up themselves, and when to ask |
-| `docs/agents/claude.md`, `codex.md`, `gemini.md`, `other-models.md` | How each model works best |
-| `.agents/skills/` | `adapt-boilerplate` and `verify`, linked into `.claude/skills/` |
-| `scripts/check.sh` | Checks that the setup is complete and consistent |
+| `AGENTS.md` | The main instructions: project, stack, commands and working rules |
+| `docs/DEVELOPMENT.md` | How code is written here: what to do, what not to do, and why |
+| `docs/PRODUCT.md` | What the product is for, and what it deliberately doesn't do |
+| `docs/DESIGN.md` | Interface decisions; removed if the project has no interface |
+| `docs/SECURITY.md` | What needs protecting, and from whom |
+| `docs/agents/` | Working notes per model, plus the rules for kits and MCP servers |
+| `.agents/skills/adapt-boilerplate` | The setup procedure |
+| `.agents/skills/verify` | How to check a change before calling it done |
+| `scripts/check.sh` | Reports anything unfinished or inconsistent |
+
+`CLAUDE.md`, `GEMINI.md`, `.claude/` and `.gemini/` lead those tools to the same instructions. Write your rules in `AGENTS.md` and `docs/`, not there.
 
 ## Kits
 
+Kits add detailed skills for one kind of work. During setup you choose which ones the project uses.
+
 | Work | Kit |
 |---|---|
-| Code | [Claude Code Kit](https://claudecodekit.tansuasici.com) |
-| Design | [Claude Design Kit](https://claudedesignkit.tansuasici.com) |
-| Process and conventions | [Claude Playbook Kit](https://claudeplaybookkit.tansuasici.com) |
+| Writing, debugging, testing and reviewing code | [Claude Code Kit](https://claudecodekit.tansuasici.com) |
+| Interfaces, visual direction and brand | [Claude Design Kit](https://claudedesignkit.tansuasici.com) |
+| Issues, branches, PRs, releases and conventions | [Claude Playbook Kit](https://claudeplaybookkit.tansuasici.com) |
 
-Claude Code installs them as plugins. Every other tool gets them as skills in `.agents/skills/`.
+Despite the names, they aren't only for Claude: Claude Code installs them as plugins, and other tools use them as skills.
 
-## Update a project
+## Models
+
+Claude, GPT and Gemini each have their own notes. Every other model, such as GLM, Kimi, DeepSeek or Qwen, uses `docs/agents/other-models.md`. An agent picks its file by the model it is, so this also works when a different model runs inside Claude Code.
+
+## Day to day
+
+Work with your agent as usual. When you correct it on something that will come up again, it records the correction in the right file, so the next session and the next agent know it too.
+
+To get newer versions of the shared files, pull this repository and run:
 
 ```bash
 bash AgenticBoilerplate/install.sh /path/to/your/project --update
 ```
 
-This replaces `docs/agents/`, the `adapt-boilerplate` skill and `scripts/check.sh`. It never touches the files your project filled in.
+This replaces `docs/agents/`, the `adapt-boilerplate` skill and `scripts/check.sh`. It doesn't touch the files filled in for your project.
 
-## Working on the boilerplate
+## Contributing
 
-The template at the root is meant to stay unfilled, so `scripts/check.sh` fails here. Run the tests instead:
+The template in this repository stays unfilled, so `scripts/check.sh` fails here by design. Run the tests instead:
 
 ```bash
 bash tests/install.test.sh
 ```
 
-### Refresh the model notes
+## License
 
-`docs/agents/claude.md` and `guides/claude-operator.md` are dated snapshots of the maintainer's Claude Code methodology page in Notion. The other notes come from the vendors' docs linked in each file. `check.sh` warns once a snapshot is 90 days old. To refresh, give an agent the source and ask:
-
-```text
-Compare this source with the snapshot. Change only what the source now contradicts or adds, prefer its newest parts, keep the file about the same length, and update the Snapshot date.
-```
-
-Keep model names and effort defaults out of the notes. They change too often.
-
-### Support another model
-
-Any model works through `AGENTS.md` and `docs/agents/other-models.md`. Give one its own file only when its vendor's guidance, or your experience, really differs. Then add it to the table in `AGENTS.md`, to `MANAGED` in `install.sh` and to the file list in `scripts/check.sh`.
+[MIT](LICENSE)
