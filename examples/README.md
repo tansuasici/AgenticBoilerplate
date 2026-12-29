@@ -1,6 +1,6 @@
 # Example
 
-[`task-api`](task-api) is a small to-do list API written for this example, after AgenticBoilerplate was installed and an agent set it up. The agent was Claude Code with Claude Sonnet. Its files are here as it wrote them.
+[`task-api`](task-api) is a small to-do list API written for this example, after AgenticBoilerplate was installed and an agent set it up. The agent was Claude Code with Claude Sonnet. Its files are here as it wrote them, except for the plugin marketplace's name, which changed later.
 
 The agent got the usual setup request, plus the facts it couldn't find in the code: where the API runs, who calls it, where tasks are tracked, how changes are merged, and which kits to use.
 
