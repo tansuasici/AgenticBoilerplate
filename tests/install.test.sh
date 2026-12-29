@@ -32,6 +32,8 @@ t "adds AGENTS.md" cmp "$ROOT/AGENTS.md" "$p/AGENTS.md"
 t "Claude skill link resolves" test -f "$p/.claude/skills/verify/SKILL.md"
 t "no incoming folder when nothing clashed" not test -e "$p/.agents/incoming"
 t "boilerplate-only files stay out" not test -e "$p/guides"
+V="$(cut -d' ' -f1 "$ROOT/VERSION")"
+t "records the version" test "$(cat "$p/.agents/boilerplate-version")" = "$V"
 t "check fails before adaptation" not bash "$p/scripts/check.sh"
 t "second install is refused" not bash "$ROOT/install.sh" "$p"
 adapt "$p"
@@ -58,9 +60,19 @@ git -C "$p" checkout -q -- . 2>/dev/null
 # Update
 echo "project text" >> "$p/AGENTS.md"
 echo "old" > "$p/docs/agents/codex.md"
+echo "0.0.1" > "$p/.agents/boilerplate-version"
 t "update refuses uncommitted changes" not bash "$ROOT/install.sh" "$p" --update
 save "$p"
-bash "$ROOT/install.sh" "$p" --update >/dev/null
+bash "$ROOT/install.sh" "$p" --update --dry-run >/dev/null
+t "update dry run writes nothing" test -z "$(git -C "$p" status --porcelain)"
+out="$(bash "$ROOT/install.sh" "$p" --update)"
+t "update says which versions" says "$out" "0.0.1 -> $V"
+t "update records the new version" test "$(cat "$p/.agents/boilerplate-version")" = "$V"
+save "$p"
+t "a second update has nothing to do" says "$(bash "$ROOT/install.sh" "$p" --update)" "Already up to date"
+git -C "$p" rm -q .agents/boilerplate-version
+save "$p"
+t "update works without a recorded version" says "$(bash "$ROOT/install.sh" "$p" --update)" "unknown -> $V"
 t "update refreshes managed files" cmp "$ROOT/docs/agents/codex.md" "$p/docs/agents/codex.md"
 t "update leaves AGENTS.md alone" grep -q "project text" "$p/AGENTS.md"
 
@@ -77,6 +89,12 @@ t "templates wait in incoming" test -f "$p/.agents/incoming/AGENTS.md"
 t "a symlinked CLAUDE.md counts as existing" test -f "$p/.agents/incoming/CLAUDE.md"
 t "says what it kept" says "$out" "kept     AGENTS.md"
 t "check reports incoming files" says "$(bash "$p/scripts/check.sh")" "incoming"
+
+# Release files agree
+t "help shows no code" not says "$(bash "$ROOT/install.sh" --help)" "set -euo"
+t "--version prints the version" test "$(bash "$ROOT/install.sh" --version)" = "$V"
+t "manifest has the same version" grep -q "\"$V\"" "$ROOT/.release-please-manifest.json"
+t "changelog starts with this version" test "$(sed -n 's/^## \[\([0-9.]*\)\].*/\1/p' "$ROOT/CHANGELOG.md" | head -n 1)" = "$V"
 
 t "missing target is an error" not bash "$ROOT/install.sh" "$TMP/nope"
 t "refuses to install into itself" not bash "$ROOT/install.sh" "$ROOT"
