@@ -16,6 +16,13 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 * keep a project's existing rules and docs, and catch missing kit skills ([#15](https://github.com/tansuasici/AgenticBoilerplate/issues/15)) ([efaabc0](https://github.com/tansuasici/AgenticBoilerplate/commit/efaabc00f7ac3711d30d17d2cd3936f8c70f0949))
 
+### For your project
+
+Nothing here is required. After updating:
+
+* `scripts/check.sh` may now name kit skills that are missing from `.agents/skills/`. If you removed them on purpose, ignore the warning.
+* In a monorepo, check that the root `AGENTS.md` lists each package's own `AGENTS.md` under "Read when it matters".
+
 ## [0.1.3](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.2...v0.1.3) (2026-12-29)
 
 

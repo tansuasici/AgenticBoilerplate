@@ -35,6 +35,8 @@ If you can't reach the web, say that the versions are unconfirmed and mark them 
 
 The installer never overwrites a file. Where the project already had one, the template version waits in `.agents/incoming/` under the same path.
 
+List every rule in the old files before you merge. In your summary, show where each one went, and ask before dropping any that isn't out of date or a duplicate.
+
 For each file there, merge it into the project's own file: keep the template's structure and every project rule that is still true, and remove duplicates. Then delete the incoming copy, and the folder once it's empty. If an existing rule contradicts the template, the project's rule wins; mention it in your summary. Shared rules found in `CLAUDE.md` or `GEMINI.md` move to `AGENTS.md`, leaving those files as thin as the template has them. Merge JSON settings key by key. If the project already had a `verify` skill in `.claude/skills/`, move it to `.agents/skills/verify/` and link to it from `.claude/skills/`.
 
 If the project came from the GitHub template, it also contains files that belong to the boilerplate itself. Write the number from `VERSION` to `.agents/boilerplate-version`. Then delete `VERSION`, `CHANGELOG.md`, `RELEASING.md`, `release-please-config.json`, `.release-please-manifest.json`, `package.json`, `bin/`, `get.sh`, `install.sh`, `examples/`, the logo files in `assets/`, `guides/` and `tests/install.test.sh`. Replace `README.md` with one for this project, and ask which license it should have instead of `LICENSE`.
@@ -56,11 +58,12 @@ If nobody can answer now, write your best reading and mark it `Assumption:`, the
 Replace every `{{FILL: ...}}` in `AGENTS.md`, `docs/` and `.agents/skills/verify/SKILL.md`.
 
 - Write what is specific to this project. Leave out anything an agent would do anyway or can see in the code, and details that ordinary work soon makes wrong, such as how many commits or files there are.
+- If the project already documents something, such as in `CONTRIBUTING.md` or `docs/`, link to that file instead of copying it, and write down only what it leaves out.
 - Keep `AGENTS.md` under 150 lines and 8 KB. It is loaded in every session.
 - If there is no user interface, delete `docs/DESIGN.md` and its row in `AGENTS.md`.
 - Write `docs/DEVELOPMENT.md` as described below.
 - Don't put project rules in `docs/agents/`. Updates replace those files.
-- In a monorepo, put rules for one package in an `AGENTS.md` inside that package.
+- In a monorepo, put rules for one package in an `AGENTS.md` inside that package, and list each of those files under "Read when it matters" in the root `AGENTS.md`, because not every agent loads them on its own.
 
 ### Development rules
 

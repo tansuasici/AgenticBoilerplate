@@ -70,6 +70,17 @@ sys.exit(1)
 PY
 }
 
+# The skills a kit's own record lists but the project doesn't have. Plugins leave
+# no record here, so this covers installs into .agents/skills/ only.
+kit_record() { # kit_record KIT
+  case "$1" in playbook-kit) echo playbook/.kit-manifest ;; *) echo ".agents/kits/$1/manifest" ;; esac
+}
+missing_skills() { # missing_skills RECORD
+  grep -oE '\.agents/skills/[^/]+/SKILL\.md$' "$1" 2>/dev/null | sort -u | while read -r f; do
+    [ -f "$f" ] || basename "$(dirname "$f")"
+  done | paste -sd, - | sed 's/,/, /g'
+}
+
 if [ -f AGENTS.md ]; then
   # Files that AGENTS.md sends agents to must exist.
   while read -r ref; do
@@ -93,7 +104,12 @@ if [ -f AGENTS.md ]; then
     grep -qE "\"$kit@tansuasici\"[[:space:]]*:[[:space:]]*true" .claude/settings.json 2>/dev/null && enabled=yes
     case "$used" in
       yes) [ "$enabled" = yes ] || fail "$kit is 'yes' in AGENTS.md but not enabled in .claude/settings.json"
-        kit_installed "$kit" || warn "$kit is 'yes' but isn't installed here; docs/agents/kits.md says how" ;;
+        missing="$(missing_skills "$(kit_record "$kit")")"
+        if [ -n "$missing" ]; then
+          warn "$kit is missing skills: $missing; docs/agents/kits.md says how to install them"
+        else
+          kit_installed "$kit" || warn "$kit is 'yes' but isn't installed here; docs/agents/kits.md says how"
+        fi ;;
       no) [ "$enabled" = no ] || fail "$kit is 'no' in AGENTS.md but enabled in .claude/settings.json" ;;
       *'{{fill'*) ;; # already reported as a placeholder
       *) fail "AGENTS.md doesn't say yes or no for $kit" ;;
