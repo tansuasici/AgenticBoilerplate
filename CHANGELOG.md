@@ -12,6 +12,14 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 * install all three kits from npm, and keep the README current ([#10](https://github.com/tansuasici/AgenticBoilerplate/issues/10)) ([ba403d0](https://github.com/tansuasici/AgenticBoilerplate/commit/ba403d0aa6dda75ae579faaa128d1f94dddfa722))
 * make setup check each rule against the code, and add an example ([#9](https://github.com/tansuasici/AgenticBoilerplate/issues/9)) ([819d929](https://github.com/tansuasici/AgenticBoilerplate/commit/819d9292d6446840f2389b5566a49ca3d79daa7a))
 
+### For your project
+
+Nothing here is required. After updating:
+
+* If the project uses the code kit with an agent other than Claude Code, it can be installed now. `docs/agents/kits.md` has the command.
+* If `.claude/settings.json` mentions `tansuasici/claude-plugins`, change it to `tansuasici/agentic-plugins`. The old name still works through a redirect.
+* Setup in earlier versions could write a rule that the code doesn't fully follow. Ask your agent to follow `.agents/skills/refresh-rules/SKILL.md` once to find any.
+
 ## [0.1.1](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.0...v0.1.1) (2026-12-29)
 
 
