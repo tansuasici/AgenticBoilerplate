@@ -112,7 +112,7 @@ if [ "$UPDATE" = 1 ]; then
   git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
     { echo "install: --update needs a git repository, so you can review and undo it" >&2; exit 2; }
   # shellcheck disable=SC2086 # a list of paths without spaces
-  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP" "$OLD_CHECK" \
+  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP" "$OLD_CHECK" .agents/incoming \
     .claude/skills/adapt-boilerplate .claude/skills/refresh-rules)"
   if [ -n "$dirty" ]; then
     echo "install: commit these first; --update could replace them:" >&2

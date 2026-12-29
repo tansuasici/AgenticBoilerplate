@@ -128,6 +128,14 @@ t "update keeps a shared file the project changed" grep -qx mine "$p/docs/agents
 t "update says what it kept" says "$out" "kept     docs/agents/codex.md"
 t "the new version of a kept file waits in incoming" cmp "$NEXT/docs/agents/codex.md" "$p/.agents/incoming/docs/agents/codex.md"
 t "nothing else waits in incoming" test "$(find "$p/.agents/incoming" -type f | wc -l)" -eq 1
+save "$p"
+echo "half merged" >> "$p/.agents/incoming/docs/agents/codex.md"
+echo "0.0.1" > "$p/.agents/boilerplate-version"
+git -C "$p" -c user.name=t -c user.email=t@example.com commit -qm x .agents/boilerplate-version
+t "update refuses an uncommitted change in incoming" not bash "$NEXT/install.sh" "$p" --update
+t "an unfinished merge in incoming survives" grep -qx "half merged" "$p/.agents/incoming/docs/agents/codex.md"
+git -C "$p" checkout -q -- .agents/incoming
+t "a committed incoming folder doesn't stop an update" bash "$NEXT/install.sh" "$p" --update
 rm -r "${p:?}/.agents/incoming"
 save "$p"
 out="$(bash "$NEXT/install.sh" "$p" --update)"
