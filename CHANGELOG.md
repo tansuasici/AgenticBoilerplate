@@ -4,6 +4,18 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 `install.sh --update` brings a project the new shared files, but never edits the files the project filled in. When a version needs a change there, its entry says so under **For your project**.
 
+## [0.1.3](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.2...v0.1.3) (2026-12-29)
+
+
+### Features
+
+* install without Node.js, and refresh copied skills on update ([#12](https://github.com/tansuasici/AgenticBoilerplate/issues/12)) ([a7f3816](https://github.com/tansuasici/AgenticBoilerplate/commit/a7f3816b6961dd2993734d4315f664da0952dbd9))
+
+
+### Bug Fixes
+
+* close the setup gaps found in the first real project ([#13](https://github.com/tansuasici/AgenticBoilerplate/issues/13)) ([e1c4fdd](https://github.com/tansuasici/AgenticBoilerplate/commit/e1c4fddd3fe62ef10b39591ae747c3780ec61fea))
+
 ## [0.1.2](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.1...v0.1.2) (2026-12-29)
 
 
