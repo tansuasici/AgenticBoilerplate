@@ -150,7 +150,13 @@ Rules go out of date as the code changes. `scripts/check.sh` reminds you after 9
 Follow .agents/skills/refresh-rules/SKILL.md and tell me which rules are out of date.
 ```
 
-To get newer versions of the shared files, run one of these in your project. It doesn't matter how you installed it.
+The same skill looks for newer versions of the boilerplate and your kits. It tells you what it finds and asks before updating anything:
+
+```text
+Are there updates for the boilerplate or the kits?
+```
+
+To get newer versions of the shared files yourself, run one of these in your project. It doesn't matter how you installed it.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/tansuasici/AgenticBoilerplate/main/get.sh | bash -s -- --update

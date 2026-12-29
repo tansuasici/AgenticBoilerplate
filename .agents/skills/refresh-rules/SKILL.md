@@ -1,6 +1,6 @@
 ---
 name: refresh-rules
-description: Compare this project's agent instructions (AGENTS.md, docs/ and the verify skill) with the code as it is now, and fix what has gone out of date. Use when asked whether the rules are still right, when scripts/check.sh says they haven't been checked for a while, or after a large refactor, a framework upgrade or a change of tooling.
+description: Compare this project's agent instructions (AGENTS.md, docs/ and the verify skill) with the code as it is now, and fix what has gone out of date. Also looks for newer versions of the boilerplate and the kits. Use when asked whether the rules are still right or whether there are updates, when scripts/check.sh says they haven't been checked for a while, or after a large refactor, a framework upgrade or a change of tooling.
 ---
 
 # Refresh the rules
@@ -47,7 +47,20 @@ Write nothing that ordinary work makes wrong again, such as how many commits or 
 
 Don't add rules to seem thorough. "Everything is still right" is a good result.
 
-## 5. Finish
+## 5. Look for newer versions
+
+If the user only asked about updates, do just this step.
+
+Compare the installed versions with the latest releases. `https://github.com/tansuasici/<repo>/releases/latest` redirects to an address that ends in the newest version.
+
+| Installed | Where its version is | Repo |
+|---|---|---|
+| This boilerplate | `.agents/boilerplate-version` | `AgenticBoilerplate` |
+| Each kit marked `yes` | In Claude Code, `claude plugin list --json`: use the entry whose `projectPath` is this project, or whose `scope` is `user`. In other tools, `.agents/kits/<kit>/VERSION` | `agentic-<kit>` |
+
+Tell the user what is newer and ask before updating anything. If you can't find an installed version, say so.
+
+## 6. Finish
 
 1. Write today's date to `.agents/rules-checked` as `YYYY-MM-DD`.
 2. Run `bash scripts/check.sh`.
