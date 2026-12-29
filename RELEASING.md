@@ -1,6 +1,6 @@
 # Releasing
 
-A release is a version bump, a `CHANGELOG.md` entry, a `vX.Y.Z` tag and a GitHub Release. It runs from your machine with the release-please command line, like the kits. Nothing here depends on GitHub Actions.
+A release is a version bump, a `CHANGELOG.md` entry, a `vX.Y.Z` tag, a GitHub Release and an npm publish. It runs from your machine with the release-please command line, like the kits. Nothing here depends on GitHub Actions.
 
 ## Choosing the version
 
@@ -28,5 +28,12 @@ Text that agents read, such as `docs/agents/` or a skill, is the product. Changi
    ```bash
    npx --yes release-please@17.11.2 github-release --token "$(gh auth token)" --repo-url tansuasici/AgenticBoilerplate
    ```
+4. Pull `main`, check that it is at the release commit and clean, then publish. npm asks for approval in the browser:
 
-The version is in `VERSION`, `.release-please-manifest.json` and the newest `CHANGELOG.md` heading. The tests fail if they differ. Keep the marker at the end of the line in `VERSION`.
+   ```bash
+   npm publish
+   ```
+
+5. Check the published package in an empty folder: `npx @tansuasici/agentic-boilerplate@latest init --dry-run`
+
+The version is in `VERSION`, `package.json`, `.release-please-manifest.json` and the newest `CHANGELOG.md` heading. The tests fail if they differ. When a project needs a new file from here, `files` in `package.json` must cover it; the tests compare an install from the package with one from the clone. Keep the marker at the end of the line in `VERSION`.

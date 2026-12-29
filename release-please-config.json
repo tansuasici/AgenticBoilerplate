@@ -5,7 +5,10 @@
       "bump-minor-pre-major": true,
       "bump-patch-for-minor-pre-major": true,
       "changelog-path": "CHANGELOG.md",
-      "extra-files": [{ "type": "generic", "path": "VERSION" }]
+      "extra-files": [
+        { "type": "generic", "path": "VERSION" },
+        { "type": "json", "path": "package.json", "jsonpath": "$.version" }
+      ]
     }
   }
 }

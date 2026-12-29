@@ -108,7 +108,8 @@ if [ "$UPDATE" = 1 ]; then
   if [ "$from" != "$VERSION" ]; then
     stamp
     echo "AgenticBoilerplate $from -> $VERSION"
-    echo "Read what changed, and any steps for your own files, in $SRC/CHANGELOG.md"
+    echo "Read what changed, and any steps for your own files, in the changelog:"
+    echo "  https://github.com/tansuasici/AgenticBoilerplate/blob/main/CHANGELOG.md"
   elif [ "$changed" = 0 ]; then
     echo "Already up to date ($VERSION)."
   fi

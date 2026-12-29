@@ -104,10 +104,35 @@ t "check reports incoming files" says "$(bash "$p/scripts/check.sh")" "incoming"
 t "help shows no code" not says "$(bash "$ROOT/install.sh" --help)" "set -euo"
 t "--version prints the version" test "$(bash "$ROOT/install.sh" --version)" = "$V"
 t "manifest has the same version" grep -q "\"$V\"" "$ROOT/.release-please-manifest.json"
+t "package.json has the same version" grep -q "\"version\": \"$V\"" "$ROOT/package.json"
 t "changelog starts with this version" test "$(sed -n 's/^## \[\([0-9.]*\)\].*/\1/p' "$ROOT/CHANGELOG.md" | head -n 1)" = "$V"
 
 t "missing target is an error" not bash "$ROOT/install.sh" "$TMP/nope"
 t "refuses to install into itself" not bash "$ROOT/install.sh" "$ROOT"
+
+# The npm package, as npx would run it
+if command -v npm >/dev/null 2>&1; then
+  mkdir "$TMP/pack"
+  (cd "$ROOT" && npm pack --silent --pack-destination "$TMP/pack" >/dev/null 2>&1)
+  tar -xzf "$TMP/pack/"*.tgz -C "$TMP/pack"
+  cli="$TMP/pack/package/bin/agentic-boilerplate.js"
+  clone="$(project "from clone")"
+  p="$(project "from npm")"
+  bash "$ROOT/install.sh" "$clone" >/dev/null
+  (cd "$p" && node "$cli" init --dry-run >/dev/null)
+  t "npm: dry run writes nothing" test -z "$(git -C "$p" status --porcelain)"
+  (cd "$p" && node "$cli" init >/dev/null)
+  t "npm: installs the same files as a clone" diff -r --exclude=.git "$clone" "$p"
+  t "npm: a second init is refused" not node "$cli" init "$p"
+  save "$p"
+  t "npm: update runs on another folder" says "$(node "$cli" update "$p")" "Already up to date"
+  t "npm: prints the version" test "$(node "$cli" --version)" = "$V"
+  t "npm: an unknown command is an error" not node "$cli" instal
+  t "npm: init --help installs nothing" says "$(node "$cli" init --help)" "npx @tansuasici"
+  t "npm: says so when bash is missing" says "$(PATH=/nonexistent "$(command -v node)" "$cli" init 2>&1)" "bash was not found"
+else
+  echo "skip  npm package (npm isn't installed)"
+fi
 
 echo
 echo "$((N - BAD)) of $N passed"
