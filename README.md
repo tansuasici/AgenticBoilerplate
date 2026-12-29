@@ -56,6 +56,8 @@ bash AgenticBoilerplate/install.sh /path/to/your/project
 
 To see what would happen without changing anything, add `--dry-run`; after `| bash`, write it as `-s -- --dry-run`. On Windows, use Git Bash or WSL.
 
+If nobody on the project uses Claude Code, add `--no-claude` in the same way. It leaves out `CLAUDE.md`, `.claude/settings.json` and `.claude/skills/`, and updates leave them out too. To add them later, update with `--with-claude`.
+
 **2. Let an agent set it up**
 
 Open any coding agent in your project and say:
@@ -104,6 +106,8 @@ Start a new session afterwards. To be sure the agent uses it, say "set this proj
 | **Code** | Creates a minimal working project with one test, a README and a `.gitignore`, and asks which license you want | Leaves your code as it is |
 | **Coding rules** | Takes them from the agreed structure and current official guidance | Links to the docs you already have, and derives the rest from your code, with an example file for each |
 | **Existing agent files** | None | Merges them and shows you where each rule went; your rules win |
+
+The agent is told to keep the permissions you already have. If a merge still drops a setting from Claude Code's, Gemini CLI's or Codex's project settings, or adds a permission, `.agents/check.sh` names it until you commit.
 
 In both cases it asks about what it can't work out, marks its guesses as `Assumption:`, and helps you set up kits and MCP servers. To see whether anything is left to fill in, run:
 

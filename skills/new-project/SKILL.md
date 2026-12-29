@@ -16,7 +16,7 @@ This plugin carries AgenticBoilerplate. You install its files into the project, 
    bash "<folder of this file>/../../install.sh" "<project folder>"
    ```
 
-   It needs no network connection and doesn't overwrite existing files.
+   It needs no network connection and doesn't overwrite existing files. Add `--no-claude` only if the user says that nobody on the project uses Claude Code.
 
    Some tools don't let commands write to `.git` or `.agents`; Codex is one. If this step or `git init` ends with "Operation not permitted" or a similar error, ask the user to let you run both commands outside the sandbox, then run them again. The installer adds what is missing. If you can't get permission, give the user both commands with the full paths filled in, and stop. Don't go on with a partial setup, and don't copy files by hand.
 5. **Set the project up.** Read `.agents/skills/adapt-boilerplate/SKILL.md` in the project folder and follow it, starting from what the user already told you about the project.
