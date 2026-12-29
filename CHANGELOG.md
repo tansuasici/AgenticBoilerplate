@@ -16,6 +16,14 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 * close the setup gaps found in the first real project ([#13](https://github.com/tansuasici/AgenticBoilerplate/issues/13)) ([e1c4fdd](https://github.com/tansuasici/AgenticBoilerplate/commit/e1c4fddd3fe62ef10b39591ae747c3780ec61fea))
 
+### For your project
+
+Nothing here is required. After updating:
+
+* `scripts/check.sh` may now say that a kit isn't installed. Kits are installed on each machine, and `docs/agents/kits.md` has the command.
+* If the project has more than one language, check that the command table in `AGENTS.md` lists the test, lint and build commands for each.
+* If the project has an interface, check that step 4 of `.agents/skills/verify/SKILL.md` names the sizes that matter to it. Earlier versions always said phone and desktop.
+
 ## [0.1.2](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.1...v0.1.2) (2026-12-29)
 
 

@@ -22,11 +22,12 @@ Its own requirements decide. Take versions from the files that pin them (`global
 ### New project
 
 1. Get the specification from the user: what it is, who it's for, where it will run, and the stack if they have one in mind. If they don't, recommend one with a reason and let them choose.
-2. Research that stack today. Your memory of versions is out of date, so use the official sources: the release and support policy, the current getting-started guide, and the current guidance on project structure, testing, linting and security. Choose the newest version with long-term support, unless the specification needs something else. Check that the main libraries support it.
+2. Research that stack today. Your memory of versions is out of date, so use the official sources: the release and support policy, the current getting-started guide, and the current guidance on project structure, testing, linting and security. Choose the newest version with long-term support, unless the specification needs something else. If the stack has no such version, take the newest stable release, never a pre-release. If it hasn't reached 1.0, tell the user that updates may break things. Check that the main libraries support it.
 3. Check which toolchain is installed here. If the right version is missing, ask before installing it.
-4. Tell the user the versions and structure you intend to use, with the official links, and get a yes. This choice is expensive to undo.
-5. Create the smallest working project with the stack's official generator. Pin the versions in the stack's usual files, and add one real test, plus lint or format if it's standard there. Leave out features and libraries that nobody asked for.
-6. Run every command that will go in `AGENTS.md`.
+4. Before you propose the stack, try the one part the project can't work without and the docs can't settle. Do it in a temporary folder and use it the way a user would; compiling proves little. Skip this when the stack is well proven for the job.
+5. Tell the user the versions and structure you intend to use, with the official links, and get a yes. This choice is expensive to undo. Say what you tried and what it showed, and name any risk you couldn't test here.
+6. Create the smallest working project with the stack's official generator. If the generator refuses a folder that isn't empty, or brings files that exist here, run it in a temporary folder and copy the result in without overwriting anything. Merge the files that exist in both. Then read what it generated: remove demo code and anything unused, and turn on the security settings it leaves off. Pin the versions in the stack's usual files, and add one real test, plus lint or format if it's standard there. Make sure it has a `.gitignore` for the stack and a short README that says what it is and how to run it. Leave out features and libraries that nobody asked for.
+7. Run every command that will go in `AGENTS.md`.
 
 If you can't reach the web, say that the versions are unconfirmed and mark them `Assumption:`.
 
@@ -45,6 +46,7 @@ Ask only about gaps, one short round at a time, starting with what changes the m
 - Who the product is for, and what it deliberately won't do
 - What would do real damage if it leaked or broke, and which risks are accepted
 - Where tasks are tracked
+- For a new project, which license it should have, if any
 - Which kits to use. Recommend `code-kit` for any project with code, `design-kit` if it has an interface, and `playbook-kit` if the team wants a shared process for issues, PRs and releases
 
 If nobody can answer now, write your best reading and mark it `Assumption:`, then list those in your summary. Never present a guess as a decision.
@@ -54,7 +56,7 @@ If nobody can answer now, write your best reading and mark it `Assumption:`, the
 Replace every `{{FILL: ...}}` in `AGENTS.md`, `docs/` and `.agents/skills/verify/SKILL.md`.
 
 - Write what is specific to this project. Leave out anything an agent would do anyway or can see in the code, and details that ordinary work soon makes wrong, such as how many commits or files there are.
-- Keep `AGENTS.md` under 150 lines. It is loaded in every session.
+- Keep `AGENTS.md` under 150 lines and 8 KB. It is loaded in every session.
 - If there is no user interface, delete `docs/DESIGN.md` and its row in `AGENTS.md`.
 - Write `docs/DEVELOPMENT.md` as described below.
 - Don't put project rules in `docs/agents/`. Updates replace those files.
@@ -71,7 +73,7 @@ Replace every `{{FILL: ...}}` in `AGENTS.md`, `docs/` and `.agents/skills/verify
 3. Where the code does something in two ways, put it under "Not settled" and ask which one is right. Don't choose silently.
 4. A widespread pattern that is harmful, such as a swallowed error, is a finding for your summary, not a rule to copy.
 
-**New project:** take the rules from the structure you agreed and the stack's current official guidance. Include only what the project needs now. Don't add layers, patterns or libraries because a convention list has them.
+**New project:** take the rules from the structure you agreed and the stack's current official guidance. Include only what the project needs now. Mark a rule or library that is agreed but not in the code yet with `Planned:`. Put decisions that are still open under "Not settled". Don't add layers, patterns or libraries because a convention list has them.
 
 **Both:** add the "don't" rules that protect this project, such as generated files that must not be edited, dependencies that must not cross a boundary, or operations that must stay out of a request.
 
