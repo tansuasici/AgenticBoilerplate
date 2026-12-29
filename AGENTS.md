@@ -31,9 +31,9 @@ Read one file, once per session. Go by the model you are, not only by the tool y
 |---|---|
 | Install | {{FILL: command, or "none"}} |
 | Run | {{FILL: command, or "none"}} |
-| Test | {{FILL: command, or "none"}} |
-| Lint and format | {{FILL: command, or "none"}} |
-| Typecheck or build | {{FILL: command, or "none"}} |
+| Test | {{FILL: command, or "none"; if the project has more than one language, one for each}} |
+| Lint and format | {{FILL: command, or "none"; if the project has more than one language, one for each}} |
+| Typecheck or build | {{FILL: command, or "none"; if the project has more than one language, one for each}} |
 
 ## Gotchas
 
@@ -77,7 +77,7 @@ Set up a server listed here in your own tool if it's missing. Ask before adding 
 - Write for the versions under Stack. When you aren't sure how something works in that version, check its official docs rather than memory. Upgrading a version needs approval.
 - Write code that reads like the code around it. Leave unrelated problems alone and mention them.
 - Track work in {{FILL: the one place tasks live, such as GitHub Issues, Linear or tasks/todo.md}}. Don't start a second task list, even if a kit suggests one.
-- {{FILL: commit, branch and PR rules, or "Follow the existing git history."}}
+- {{FILL: commit, branch and PR rules, or "Follow the existing git history." In a project without commits, write the rules out, such as "Short imperative commit messages. Branch and open a PR for each change."}}
 
 ## Done
 

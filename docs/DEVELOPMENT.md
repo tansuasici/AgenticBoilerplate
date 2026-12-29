@@ -24,4 +24,4 @@ How code is written in this project: what to do, what not to do, and why. Each r
 
 ## Not settled
 
-{{FILL: places where the code does the same thing in two ways, and which one to use until the team decides; or "None."}}
+{{FILL: decisions that are still open, and places where the code does the same thing in two ways, with what to do until the team decides; or "None."}}
