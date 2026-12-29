@@ -4,9 +4,9 @@ A kit is a package of skills and reference docs for one kind of work. `AGENTS.md
 
 | Kit | Use it for | Good first skills |
 |---|---|---|
-| `code-kit` ([docs](https://claudecodekit.tansuasici.com)) | Building, debugging, testing, refactoring, auditing and reviewing code | `debug`, `shape-spec`, `feature-cycle`, `review-pipeline`, `open-pr` |
-| `design-kit` ([docs](https://claudedesignkit.tansuasici.com)) | Any visible interface: direction, tokens, motion, brand, visual audits | `design-brief`, `direction`, `slop-audit`, `interface-check`, `stress-ui` |
-| `playbook-kit` ([docs](https://claudeplaybookkit.tansuasici.com)) | How work flows: issues, branches, commits, PRs, releases, conventions, architecture | `playbook-process`, `playbook-conventions`, `playbook-architecture`, `playbook-checklists` |
+| `code-kit` ([docs](https://agenticcodekit.tansuasici.com)) | Building, debugging, testing, refactoring, auditing and reviewing code | `debug`, `shape-spec`, `feature-cycle`, `review-pipeline`, `open-pr` |
+| `design-kit` ([docs](https://agenticdesignkit.tansuasici.com)) | Any visible interface: direction, tokens, motion, brand, visual audits | `design-brief`, `direction`, `slop-audit` (`design-slop-audit` outside Claude Code), `interface-check`, `stress-ui` |
+| `playbook-kit` ([docs](https://agenticplaybookkit.tansuasici.com)) | How work flows: issues, branches, commits, PRs, releases, conventions, architecture | `playbook-process`, `playbook-conventions`, `playbook-architecture`, `playbook-checklists` |
 
 Some tasks need two. A new screen takes its direction and audit from `design-kit` and its implementation from `code-kit`. `code-kit` also has interface skills (`design-review`, `ui-component-builder`); when `design-kit` is in use, it leads on how things look.
 
@@ -34,11 +34,13 @@ A kit is installed if its skills are in `.agents/skills/`. To install, run from 
 
 | Kit | Command |
 |---|---|
-| `code-kit` | `npx @tansuasici/claude-code-kit init --skills-only` |
-| `design-kit` | `npx @tansuasici/claude-design-kit init --skills-only` |
-| `playbook-kit` | `npx @tansuasici/claude-playbook-kit init --skills-only` |
+| `code-kit` | Not available yet. Tell the user, and carry on without it |
+| `design-kit` | `npx github:tansuasici/agentic-design-kit init --skills-only` |
+| `playbook-kit` | `npx @tansuasici/agentic-playbook-kit init --skills-only` |
 
-Add `--upgrade` to update. This adds skills and their reference docs and leaves `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` alone. Commit the result so the whole team has it. Start a new session if the skills don't show up.
+The kits' older `claude-*-kit` packages are deprecated, so don't use them. Don't install `code-kit` without `--skills-only` either: that writes its own `CLAUDE.md` and `AGENTS.md`.
+
+Add `--upgrade` to update. This adds skills and their reference docs and leaves `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` alone. `design-kit` also creates `DESIGN_MAP.md`, and `playbook-kit` creates `playbook/`. Commit the result so the whole team has it. Start a new session if the skills don't show up.
 
 Kits keep session state in `.hook-state/`, and some write to `reports/`. Add those to `.gitignore` unless the project uses the names itself.
 

@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <img src="assets/logo.svg" alt="AgenticBoilerplate logo" width="140">
-  </picture>
+  <img src="assets/logo.svg" alt="AgenticBoilerplate logo" width="140">
 </p>
 
 <h1 align="center">AgenticBoilerplate</h1>
@@ -78,11 +75,11 @@ Kits add detailed skills for one kind of work. During setup you choose which one
 
 | Work | Kit |
 |---|---|
-| Writing, debugging, testing and reviewing code | [Claude Code Kit](https://claudecodekit.tansuasici.com) |
-| Interfaces, visual direction and brand | [Claude Design Kit](https://claudedesignkit.tansuasici.com) |
-| Issues, branches, PRs, releases and conventions | [Claude Playbook Kit](https://claudeplaybookkit.tansuasici.com) |
+| Writing, debugging, testing and reviewing code | [Agentic Code Kit](https://agenticcodekit.tansuasici.com) |
+| Interfaces, visual direction and brand | [Agentic Design Kit](https://agenticdesignkit.tansuasici.com) |
+| Issues, branches, PRs, releases and conventions | [Agentic Playbook Kit](https://agenticplaybookkit.tansuasici.com) |
 
-Despite the names, they aren't only for Claude: Claude Code installs them as plugins, and other tools use them as skills.
+Claude Code installs all three as plugins. Other tools use the design and playbook kits as skills; the code kit doesn't have a skills-only install yet.
 
 ## Models
 
