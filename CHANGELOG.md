@@ -16,6 +16,10 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 * say when an update replaces a committed merge ([#24](https://github.com/tansuasici/AgenticBoilerplate/issues/24)) ([3c12db3](https://github.com/tansuasici/AgenticBoilerplate/commit/3c12db319a43e4cf71c3028c3bfb96960963d1ee))
 
+### For your project
+
+Nothing here is required. The plugin is another way to install and doesn't change projects that are already set up.
+
 ## [0.1.6](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.5...v0.1.6) (2026-12-29)
 
 
