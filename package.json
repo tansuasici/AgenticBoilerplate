@@ -1,0 +1,36 @@
+{
+  "name": "@tansuasici/agentic-boilerplate",
+  "version": "0.1.0",
+  "description": "A starting point for projects built with AI coding agents: one set of rules that Claude Code, Codex, Gemini and other agents share, filled in from your own code.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tansuasici/AgenticBoilerplate.git"
+  },
+  "homepage": "https://github.com/tansuasici/AgenticBoilerplate#readme",
+  "bugs": "https://github.com/tansuasici/AgenticBoilerplate/issues",
+  "keywords": ["agents-md", "ai-agents", "claude-code", "codex", "gemini", "boilerplate", "coding-agents"],
+  "bin": {
+    "agentic-boilerplate": "bin/agentic-boilerplate.js"
+  },
+  "files": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    ".agents/skills/",
+    ".claude/settings.json",
+    ".gemini/settings.json",
+    "bin/",
+    "docs/",
+    "scripts/",
+    "install.sh",
+    "CHANGELOG.md",
+    "VERSION"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

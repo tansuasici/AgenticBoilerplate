@@ -11,7 +11,7 @@ If the user is working on AgenticBoilerplate itself, stop: its template is meant
 
 ## 1. Learn the project
 
-Decide which case you are in: does the project already have code or a manifest?
+Decide which case you are in: does the project already have code or a manifest? In a project made from the GitHub template, the boilerplate's own files don't count, such as its `package.json`; section 2 lists them.
 
 ### Existing project
 
@@ -36,7 +36,7 @@ The installer never overwrites a file. Where the project already had one, the te
 
 For each file there, merge it into the project's own file: keep the template's structure and every project rule that is still true, and remove duplicates. Then delete the incoming copy, and the folder once it's empty. If an existing rule contradicts the template, the project's rule wins; mention it in your summary. Shared rules found in `CLAUDE.md` or `GEMINI.md` move to `AGENTS.md`, leaving those files as thin as the template has them. Merge JSON settings key by key. If the project already had a `verify` skill in `.claude/skills/`, move it to `.agents/skills/verify/` and link to it from `.claude/skills/`.
 
-If the project came from the GitHub template, it also contains files that belong to the boilerplate itself. Write the number from `VERSION` to `.agents/boilerplate-version`. Then delete `VERSION`, `CHANGELOG.md`, `RELEASING.md`, `release-please-config.json`, `.release-please-manifest.json`, `install.sh`, the logo files in `assets/`, `guides/` and `tests/install.test.sh`. Replace `README.md` with one for this project, and ask which license it should have instead of `LICENSE`.
+If the project came from the GitHub template, it also contains files that belong to the boilerplate itself. Write the number from `VERSION` to `.agents/boilerplate-version`. Then delete `VERSION`, `CHANGELOG.md`, `RELEASING.md`, `release-please-config.json`, `.release-please-manifest.json`, `package.json`, `bin/`, `install.sh`, the logo files in `assets/`, `guides/` and `tests/install.test.sh`. Replace `README.md` with one for this project, and ask which license it should have instead of `LICENSE`.
 
 ## 3. Ask what the repository can't tell you
 

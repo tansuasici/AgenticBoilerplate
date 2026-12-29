@@ -19,12 +19,20 @@ You install it once. The first agent you open studies your project and fills the
 
 **1. Install it into your project**
 
+Run this in your project's folder. For a new project, create an empty folder first.
+
+```bash
+npx @tansuasici/agentic-boilerplate@latest init
+```
+
+Add `--dry-run` to see what would happen first. It needs Node.js 18 or later and bash; on Windows, use Git Bash or WSL.
+
+Without Node.js, clone this repository instead:
+
 ```bash
 git clone https://github.com/tansuasici/AgenticBoilerplate.git
 bash AgenticBoilerplate/install.sh /path/to/your/project
 ```
-
-Add `--dry-run` to see what would happen first. For a new project, create an empty folder and use its path.
 
 **2. Let an agent set it up**
 
@@ -96,11 +104,13 @@ Rules go out of date as the code changes. `scripts/check.sh` reminds you after 9
 Follow .agents/skills/refresh-rules/SKILL.md and tell me which rules are out of date.
 ```
 
-To get newer versions of the shared files, pull this repository and run:
+To get newer versions of the shared files, run this in your project:
 
 ```bash
-bash AgenticBoilerplate/install.sh /path/to/your/project --update
+npx @tansuasici/agentic-boilerplate@latest update
 ```
+
+If you installed from a clone, pull it and run `bash AgenticBoilerplate/install.sh /path/to/your/project --update`.
 
 This replaces `docs/agents/`, the `adapt-boilerplate` and `refresh-rules` skills, and `scripts/check.sh`. It doesn't touch the files filled in for your project.
 
