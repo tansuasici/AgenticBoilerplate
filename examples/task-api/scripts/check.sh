@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+#
+# check.sh: is this project's agent setup complete and consistent?
+#
+#   bash scripts/check.sh
+#
+# Exits 0 when nothing is left to do. Warnings don't fail it. It checks form
+# only: it can't tell whether what the files say is true.
+#
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+
+FAILS=0
+fail() { printf 'FAIL  %s\n' "$1"; FAILS=$((FAILS + 1)); }
+warn() { printf 'warn  %s\n' "$1"; }
+
+for f in AGENTS.md CLAUDE.md GEMINI.md docs/PRODUCT.md docs/DEVELOPMENT.md docs/SECURITY.md \
+  docs/agents/claude.md docs/agents/codex.md docs/agents/gemini.md \
+  docs/agents/other-models.md docs/agents/kits.md docs/agents/mcp.md .agents/skills/verify/SKILL.md; do
+  [ -f "$f" ] || fail "$f is missing"
+done
+
+# Adaptation finished?
+if grep -q 'NOT ADAPTED YET' AGENTS.md 2>/dev/null; then
+  fail "AGENTS.md still has the NOT ADAPTED YET notice"
+fi
+for f in AGENTS.md CLAUDE.md GEMINI.md docs/*.md docs/agents/*.md .agents/skills/verify/SKILL.md; do
+  [ -f "$f" ] || continue
+  while IFS=: read -r line _; do
+    [ -n "$line" ] && fail "$f:$line has an unfilled placeholder"
+  done < <(grep -n '{{FILL' "$f")
+done
+if [ -d .agents/incoming ]; then
+  fail ".agents/incoming still has files to merge"
+fi
+
+# Each tool reaches the shared instructions?
+if [ -f CLAUDE.md ]; then
+  grep -q '^@AGENTS\.md' CLAUDE.md || fail "CLAUDE.md doesn't import @AGENTS.md"
+  grep -q '^@docs/agents/claude\.md' CLAUDE.md || fail "CLAUDE.md doesn't import @docs/agents/claude.md"
+fi
+if [ -f GEMINI.md ] && ! grep -q 'AGENTS\.md' GEMINI.md; then
+  fail "GEMINI.md doesn't point to AGENTS.md"
+fi
+grep -q 'AGENTS\.md' .gemini/settings.json 2>/dev/null ||
+  fail ".gemini/settings.json doesn't list AGENTS.md, so Gemini CLI won't load it"
+for d in .agents/skills/*/; do
+  [ -f "${d}SKILL.md" ] || continue
+  name="$(basename "$d")"
+  case "$name" in adapt-boilerplate | refresh-rules | verify) ;; *) continue ;; esac
+  if ! cmp -s "${d}SKILL.md" ".claude/skills/$name/SKILL.md"; then
+    fail ".claude/skills/$name doesn't match .agents/skills/$name (link it: ln -s ../../.agents/skills/$name .claude/skills/$name)"
+  fi
+done
+
+if [ -f AGENTS.md ]; then
+  # Files that AGENTS.md sends agents to must exist.
+  while read -r ref; do
+    [ -e "$ref" ] || fail "AGENTS.md mentions $ref, which doesn't exist"
+  done < <(grep -oE '`(docs|scripts|\.agents)/[A-Za-z0-9_./-]+`' AGENTS.md | tr -d '`' | sort -u)
+
+  # Size. Antigravity cuts a rule file at 24,000 bytes.
+  bytes="$(wc -c < AGENTS.md | tr -d ' ')"
+  lines="$(wc -l < AGENTS.md | tr -d ' ')"
+  if [ "$bytes" -gt 24000 ]; then
+    fail "AGENTS.md is $bytes bytes; tools start cutting it at 24000"
+  elif [ "$bytes" -gt 8192 ] || [ "$lines" -gt 150 ]; then
+    warn "AGENTS.md is $lines lines, $bytes bytes; move detail into docs/ or a skill"
+  fi
+
+  # The kit table and Claude Code's settings agree.
+  for kit in code-kit design-kit playbook-kit; do
+    row="$(grep -E "^\|.*\`$kit\`.*\|" AGENTS.md | head -n 1)"
+    used="$(printf '%s' "$row" | awk -F'|' '{ gsub(/[ \t]/, "", $4); print tolower($4) }')"
+    enabled=no
+    grep -qE "\"$kit@tansuasici\"[[:space:]]*:[[:space:]]*true" .claude/settings.json 2>/dev/null && enabled=yes
+    case "$used" in
+      yes) [ "$enabled" = yes ] || fail "$kit is 'yes' in AGENTS.md but not enabled in .claude/settings.json" ;;
+      no) [ "$enabled" = no ] || fail "$kit is 'no' in AGENTS.md but enabled in .claude/settings.json" ;;
+      *'{{fill'*) ;; # already reported as a placeholder
+      *) fail "AGENTS.md doesn't say yes or no for $kit" ;;
+    esac
+  done
+fi
+
+# Declared MCP servers are documented.
+if [ -f .mcp.json ] && [ -f AGENTS.md ] && command -v python3 >/dev/null 2>&1; then
+  if names="$(python3 -I -c 'import json; print("\n".join(json.load(open(".mcp.json")).get("mcpServers", {})))' 2>/dev/null)"; then
+    while read -r name; do
+      [ -z "$name" ] || grep -qF -- "$name" AGENTS.md || fail "MCP server '$name' is in .mcp.json but not in AGENTS.md"
+    done <<< "$names"
+  else
+    fail ".mcp.json isn't valid JSON"
+  fi
+fi
+
+# Vendor advice and project rules age.
+days_since() { # days_since YYYY-MM-DD
+  local day
+  day="$(date -j -f %Y-%m-%d "$1" +%s 2>/dev/null || date -d "$1" +%s 2>/dev/null)" || return 1
+  echo $((($(date +%s) - day) / 86400))
+}
+for f in docs/agents/*.md; do
+  [ -f "$f" ] || continue
+  day="$(sed -n 's/^Snapshot: \([0-9-]*\)$/\1/p' "$f" | head -n 1)"
+  [ -n "$day" ] && age="$(days_since "$day")" || continue
+  [ "$age" -le 90 ] || warn "$f is $age days old; update it from AgenticBoilerplate"
+done
+if [ -f .agents/rules-checked ]; then
+  if age="$(days_since "$(head -n 1 .agents/rules-checked)")"; then
+    [ "$age" -le 90 ] || warn "the rules were last compared with the code $age days ago; run the refresh-rules skill"
+  else
+    fail ".agents/rules-checked doesn't hold a YYYY-MM-DD date"
+  fi
+elif ! grep -q 'NOT ADAPTED YET' AGENTS.md 2>/dev/null; then
+  warn "no record of when the rules were last compared with the code; run the refresh-rules skill"
+fi
+
+if [ "$FAILS" -gt 0 ]; then
+  printf '\n%s problem(s) left.\n' "$FAILS"
+  exit 1
+fi
+echo "Agent setup is complete."

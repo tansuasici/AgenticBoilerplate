@@ -23,6 +23,9 @@ Text that agents read, such as `docs/agents/` or a skill, is the product. Changi
    ```
 
 2. Check out its branch and run `bash tests/install.test.sh`. Read the changelog entry as a user would. If projects have to change a file they filled in, add **For your project** with the steps.
+
+   Then bring the example up to date with `bash install.sh examples/task-api --update` and commit it. If the templates or the `adapt-boilerplate` skill changed enough to give a different result, set the example up again from its code instead, and check each rule the agent writes against that code.
+
 3. Merge the PR, then create the tag and the GitHub Release:
 
    ```bash
