@@ -65,6 +65,7 @@ bash scripts/check.sh
 | `docs/agents/` | Working notes per model, plus the rules for kits and MCP servers |
 | `.agents/skills/adapt-boilerplate` | The setup procedure |
 | `.agents/skills/verify` | How to check a change before calling it done |
+| `.agents/skills/refresh-rules` | Compares the rules with the code later on, and fixes what is out of date |
 | `scripts/check.sh` | Reports anything unfinished or inconsistent |
 
 `CLAUDE.md`, `GEMINI.md`, `.claude/` and `.gemini/` lead those tools to the same instructions. Write your rules in `AGENTS.md` and `docs/`, not there.
@@ -89,13 +90,19 @@ Claude, GPT and Gemini each have their own notes. Every other model, such as GLM
 
 Work with your agent as usual. When you correct it on something that will come up again, it records the correction in the right file, so the next session and the next agent know it too.
 
+Rules go out of date as the code changes. `scripts/check.sh` reminds you after 90 days, or you can ask at any time, for example after a large refactor:
+
+```text
+Follow .agents/skills/refresh-rules/SKILL.md and tell me which rules are out of date.
+```
+
 To get newer versions of the shared files, pull this repository and run:
 
 ```bash
 bash AgenticBoilerplate/install.sh /path/to/your/project --update
 ```
 
-This replaces `docs/agents/`, the `adapt-boilerplate` skill and `scripts/check.sh`. It doesn't touch the files filled in for your project.
+This replaces `docs/agents/`, the `adapt-boilerplate` and `refresh-rules` skills, and `scripts/check.sh`. It doesn't touch the files filled in for your project.
 
 Your project's version is in `.agents/boilerplate-version`. [CHANGELOG.md](CHANGELOG.md) lists what each version changed, and says so when you need to edit one of your own files.
 

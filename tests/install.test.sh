@@ -38,6 +38,15 @@ t "check fails before adaptation" not bash "$p/scripts/check.sh"
 t "second install is refused" not bash "$ROOT/install.sh" "$p"
 adapt "$p"
 t "check passes after adaptation" bash "$p/scripts/check.sh"
+t "check says the rules were never compared" says "$(bash "$p/scripts/check.sh")" "refresh-rules"
+date +%Y-%m-%d > "$p/.agents/rules-checked"
+t "check is quiet after a recent comparison" not says "$(bash "$p/scripts/check.sh")" "refresh-rules"
+echo 2020-01-01 > "$p/.agents/rules-checked"
+t "check warns about an old comparison" says "$(bash "$p/scripts/check.sh")" "days ago"
+t "an old comparison doesn't fail the check" bash "$p/scripts/check.sh"
+echo soon > "$p/.agents/rules-checked"
+t "check catches a bad date" not bash "$p/scripts/check.sh"
+date +%Y-%m-%d > "$p/.agents/rules-checked"
 save "$p"
 
 # check.sh catches drift
@@ -70,9 +79,10 @@ t "update says which versions" says "$out" "0.0.1 -> $V"
 t "update records the new version" test "$(cat "$p/.agents/boilerplate-version")" = "$V"
 save "$p"
 t "a second update has nothing to do" says "$(bash "$ROOT/install.sh" "$p" --update)" "Already up to date"
-git -C "$p" rm -q .agents/boilerplate-version
+git -C "$p" rm -q .agents/boilerplate-version .agents/skills/refresh-rules/SKILL.md .claude/skills/refresh-rules
 save "$p"
 t "update works without a recorded version" says "$(bash "$ROOT/install.sh" "$p" --update)" "unknown -> $V"
+t "update adds and links a skill the project lacks" test -f "$p/.claude/skills/refresh-rules/SKILL.md"
 t "update refreshes managed files" cmp "$ROOT/docs/agents/codex.md" "$p/docs/agents/codex.md"
 t "update leaves AGENTS.md alone" grep -q "project text" "$p/AGENTS.md"
 

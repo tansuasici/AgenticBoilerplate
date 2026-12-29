@@ -84,4 +84,4 @@ Work is done when you have checked it with the `verify` skill (`.agents/skills/v
 
 ## Keep this current
 
-When someone corrects you on something that will come up again, record it: a project fact here, a coding rule in `docs/DEVELOPMENT.md`, product, design or security decisions in their file in `docs/`, a repeatable procedure as a skill in `.agents/skills/`. Keep this file short, and move detail out rather than adding to it. Run `bash scripts/check.sh` after editing any of these files.
+When someone corrects you on something that will come up again, record it: a project fact here, a coding rule in `docs/DEVELOPMENT.md`, product, design or security decisions in their file in `docs/`, a repeatable procedure as a skill in `.agents/skills/`. Keep this file short, and move detail out rather than adding to it. Run `bash scripts/check.sh` after editing any of these files. If a rule here doesn't match the code, say so; the `refresh-rules` skill checks them all.
