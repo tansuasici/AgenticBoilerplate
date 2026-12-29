@@ -68,6 +68,34 @@ Follow .agents/skills/adapt-boilerplate/SKILL.md to set up this project.
 
 Read `docs/DEVELOPMENT.md`, `docs/PRODUCT.md` and `docs/SECURITY.md`, and correct anything that's wrong. Then commit the files so your whole team, and every agent, uses them.
 
+## Or install it as a plugin
+
+With the plugin, your agent can set up any project from now on. You install it once per tool, not per project. Then open an empty folder, say what you want to build, and the agent does steps 1 and 2 above.
+
+Claude Code:
+
+```bash
+claude plugin marketplace add tansuasici/agentic-plugins
+claude plugin install agentic-boilerplate@tansuasici
+```
+
+Codex:
+
+```bash
+codex plugin marketplace add tansuasici/agentic-plugins
+codex plugin add agentic-boilerplate@tansuasici
+```
+
+Codex protects the `.git` and `.agents` folders, so it needs your permission during setup. If it can't ask, it gives you the two commands to run yourself.
+
+Antigravity:
+
+```bash
+agy plugin install https://github.com/tansuasici/AgenticBoilerplate
+```
+
+Start a new session afterwards. To be sure the agent uses it, say "set this project up with AgenticBoilerplate". Updating the plugin doesn't change projects that are already set up; see [Day to day](#day-to-day) for that.
+
 ## What the agent does during setup
 
 | | New project | Existing project |
