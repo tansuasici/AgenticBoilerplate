@@ -47,7 +47,7 @@ grep -q 'AGENTS\.md' .gemini/settings.json 2>/dev/null ||
 for d in .agents/skills/*/; do
   [ -f "${d}SKILL.md" ] || continue
   name="$(basename "$d")"
-  case "$name" in adapt-boilerplate | verify) ;; *) continue ;; esac
+  case "$name" in adapt-boilerplate | refresh-rules | verify) ;; *) continue ;; esac
   if ! cmp -s "${d}SKILL.md" ".claude/skills/$name/SKILL.md"; then
     fail ".claude/skills/$name doesn't match .agents/skills/$name (link it: ln -s ../../.agents/skills/$name .claude/skills/$name)"
   fi
@@ -94,16 +94,27 @@ if [ -f .mcp.json ] && [ -f AGENTS.md ] && command -v python3 >/dev/null 2>&1; t
   fi
 fi
 
-# Vendor advice ages.
-now="$(date +%s)"
+# Vendor advice and project rules age.
+days_since() { # days_since YYYY-MM-DD
+  local day
+  day="$(date -j -f %Y-%m-%d "$1" +%s 2>/dev/null || date -d "$1" +%s 2>/dev/null)" || return 1
+  echo $((($(date +%s) - day) / 86400))
+}
 for f in docs/agents/*.md; do
   [ -f "$f" ] || continue
   day="$(sed -n 's/^Snapshot: \([0-9-]*\)$/\1/p' "$f" | head -n 1)"
-  [ -n "$day" ] || continue
-  then="$(date -j -f %Y-%m-%d "$day" +%s 2>/dev/null || date -d "$day" +%s 2>/dev/null)" || continue
-  age=$(((now - then) / 86400))
+  [ -n "$day" ] && age="$(days_since "$day")" || continue
   [ "$age" -le 90 ] || warn "$f is $age days old; update it from AgenticBoilerplate"
 done
+if [ -f .agents/rules-checked ]; then
+  if age="$(days_since "$(head -n 1 .agents/rules-checked)")"; then
+    [ "$age" -le 90 ] || warn "the rules were last compared with the code $age days ago; run the refresh-rules skill"
+  else
+    fail ".agents/rules-checked doesn't hold a YYYY-MM-DD date"
+  fi
+elif ! grep -q 'NOT ADAPTED YET' AGENTS.md 2>/dev/null; then
+  warn "no record of when the rules were last compared with the code; run the refresh-rules skill"
+fi
 
 if [ "$FAILS" -gt 0 ]; then
   printf '\n%s problem(s) left.\n' "$FAILS"

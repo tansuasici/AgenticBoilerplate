@@ -10,8 +10,8 @@
 # template goes to .agents/incoming/ for the adapt-boilerplate skill to merge.
 #
 #   --update    Replace only the files projects don't edit: docs/agents/, the
-#               adapt-boilerplate skill and scripts/check.sh. Stops if any of
-#               them has uncommitted changes.
+#               adapt-boilerplate and refresh-rules skills, and
+#               scripts/check.sh. Stops if any has uncommitted changes.
 #   --dry-run   Say what would happen and change nothing
 #   --version   Print this copy's version
 #
@@ -51,7 +51,8 @@ TARGET="$(cd "$TARGET" && pwd)"
 # Replaced by --update; projects don't edit these.
 MANAGED="docs/agents/claude.md docs/agents/codex.md docs/agents/gemini.md
 docs/agents/other-models.md docs/agents/kits.md docs/agents/mcp.md
-.agents/skills/adapt-boilerplate/SKILL.md scripts/check.sh"
+.agents/skills/adapt-boilerplate/SKILL.md .agents/skills/refresh-rules/SKILL.md
+scripts/check.sh"
 # Filled in or merged by the project.
 OWNED="AGENTS.md CLAUDE.md GEMINI.md .gemini/settings.json .claude/settings.json
 docs/PRODUCT.md docs/DEVELOPMENT.md docs/DESIGN.md docs/SECURITY.md .agents/skills/verify/SKILL.md"
@@ -67,6 +68,21 @@ stamp() {
   [ "$DRYRUN" = 1 ] && return 0
   mkdir -p "$TARGET/.agents"
   echo "$VERSION" > "$TARGET/$STAMP"
+}
+
+# Claude Code reads skills only from .claude/skills.
+link_skills() {
+  local s link
+  for s in adapt-boilerplate refresh-rules verify; do
+    link=".claude/skills/$s"
+    exists "$TARGET/$link" && continue
+    if [ "$DRYRUN" = 0 ]; then
+      mkdir -p "$TARGET/.claude/skills"
+      ln -s "../../.agents/skills/$s" "$TARGET/$link" 2>/dev/null ||
+        cp -R "$TARGET/.agents/skills/$s" "$TARGET/$link"
+    fi
+    echo "  linked   $link"
+  done
 }
 
 if [ "$UPDATE" = 1 ]; then
@@ -88,6 +104,7 @@ if [ "$UPDATE" = 1 ]; then
     echo "  updated  $f"
     changed=1
   done
+  link_skills
   if [ "$from" != "$VERSION" ]; then
     stamp
     echo "AgenticBoilerplate $from -> $VERSION"
@@ -120,20 +137,7 @@ done
 
 stamp
 
-# Claude Code reads skills only from .claude/skills.
-for s in adapt-boilerplate verify; do
-  link=".claude/skills/$s"
-  if exists "$TARGET/$link"; then
-    echo "  kept     $link"
-    continue
-  fi
-  if [ "$DRYRUN" = 0 ]; then
-    mkdir -p "$TARGET/.claude/skills"
-    ln -s "../../.agents/skills/$s" "$TARGET/$link" 2>/dev/null ||
-      cp -R "$TARGET/.agents/skills/$s" "$TARGET/$link"
-  fi
-  echo "  linked   $link"
-done
+link_skills
 
 [ "$DRYRUN" = 0 ] || exit 0
 echo

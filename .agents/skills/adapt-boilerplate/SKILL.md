@@ -53,7 +53,7 @@ If nobody can answer now, write your best reading and mark it `Assumption:`, the
 
 Replace every `{{FILL: ...}}` in `AGENTS.md`, `docs/` and `.agents/skills/verify/SKILL.md`.
 
-- Write what is specific to this project. Leave out anything an agent would do anyway or can see in the code.
+- Write what is specific to this project. Leave out anything an agent would do anyway or can see in the code, and details that ordinary work soon makes wrong, such as how many commits or files there are.
 - Keep `AGENTS.md` under 150 lines. It is loaded in every session.
 - If there is no user interface, delete `docs/DESIGN.md` and its row in `AGENTS.md`.
 - Write `docs/DEVELOPMENT.md` as described below.
@@ -92,6 +92,7 @@ Look for servers the project already declares: `.mcp.json`, `.codex/config.toml`
 ## 7. Finish
 
 1. Delete the "NOT ADAPTED YET" notice from `AGENTS.md`.
-2. Run `bash scripts/check.sh` and fix what it reports.
-3. Follow the `verify` skill once, without a change, to prove its steps work.
-4. Tell the user what you filled in, each `Assumption:`, any rule conflicts, which kits and MCP servers are set up, and what you couldn't check. Ask them to read `docs/DEVELOPMENT.md`, `docs/SECURITY.md` and `docs/PRODUCT.md` in particular.
+2. Write today's date to `.agents/rules-checked` as `YYYY-MM-DD`. The `refresh-rules` skill starts from it later.
+3. Run `bash scripts/check.sh` and fix what it reports.
+4. Follow the `verify` skill once, without a change, to prove its steps work.
+5. Tell the user what you filled in, each `Assumption:`, any rule conflicts, which kits and MCP servers are set up, and what you couldn't check. Ask them to read `docs/DEVELOPMENT.md`, `docs/SECURITY.md` and `docs/PRODUCT.md` in particular.
