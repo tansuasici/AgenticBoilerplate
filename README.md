@@ -97,6 +97,8 @@ bash AgenticBoilerplate/install.sh /path/to/your/project --update
 
 This replaces `docs/agents/`, the `adapt-boilerplate` skill and `scripts/check.sh`. It doesn't touch the files filled in for your project.
 
+Your project's version is in `.agents/boilerplate-version`. [CHANGELOG.md](CHANGELOG.md) lists what each version changed, and says so when you need to edit one of your own files.
+
 ## Contributing
 
 The template in this repository stays unfilled, so `scripts/check.sh` fails here by design. Run the tests instead:
@@ -104,6 +106,8 @@ The template in this repository stays unfilled, so `scripts/check.sh` fails here
 ```bash
 bash tests/install.test.sh
 ```
+
+PR titles follow [Conventional Commits](https://www.conventionalcommits.org), because the changelog is built from them. [RELEASING.md](RELEASING.md) explains how a version is released.
 
 ## License
 

@@ -4,6 +4,7 @@
 #
 #   bash install.sh [TARGET_DIR] [--dry-run]
 #   bash install.sh [TARGET_DIR] --update [--dry-run]
+#   bash install.sh --version
 #
 # Installing never overwrites a file. Where the project already has one, the
 # template goes to .agents/incoming/ for the adapt-boilerplate skill to merge.
@@ -12,19 +13,26 @@
 #               adapt-boilerplate skill and scripts/check.sh. Stops if any of
 #               them has uncommitted changes.
 #   --dry-run   Say what would happen and change nothing
+#   --version   Print this copy's version
 #
 set -euo pipefail
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 TARGET="$PWD"
+VERSION="$(cut -d' ' -f1 "$SRC/VERSION")"
+STAMP=.agents/boilerplate-version # the version a project has
 DRYRUN=0
 UPDATE=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRYRUN=1 ;;
     --update) UPDATE=1 ;;
+    --version)
+      echo "$VERSION"
+      exit 0
+      ;;
     -h | --help)
-      sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -55,17 +63,24 @@ copy() { # copy REL DEST_REL
   cp "$SRC/$1" "$TARGET/$2"
 }
 
+stamp() {
+  [ "$DRYRUN" = 1 ] && return 0
+  mkdir -p "$TARGET/.agents"
+  echo "$VERSION" > "$TARGET/$STAMP"
+}
+
 if [ "$UPDATE" = 1 ]; then
   [ -f "$TARGET/docs/agents/kits.md" ] || { echo "install: not installed here yet; run without --update" >&2; exit 2; }
   git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
     { echo "install: --update needs a git repository, so you can review and undo it" >&2; exit 2; }
   # shellcheck disable=SC2086 # a list of paths without spaces
-  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED)"
+  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP")"
   if [ -n "$dirty" ]; then
     echo "install: commit these first; --update would replace them:" >&2
     echo "$dirty" >&2
     exit 2
   fi
+  from="$(cat "$TARGET/$STAMP" 2>/dev/null || echo unknown)"
   changed=0
   for f in $MANAGED; do
     cmp -s "$SRC/$f" "$TARGET/$f" && continue
@@ -73,7 +88,13 @@ if [ "$UPDATE" = 1 ]; then
     echo "  updated  $f"
     changed=1
   done
-  [ "$changed" = 1 ] || echo "Already up to date."
+  if [ "$from" != "$VERSION" ]; then
+    stamp
+    echo "AgenticBoilerplate $from -> $VERSION"
+    echo "Read what changed, and any steps for your own files, in $SRC/CHANGELOG.md"
+  elif [ "$changed" = 0 ]; then
+    echo "Already up to date ($VERSION)."
+  fi
   exit 0
 fi
 
@@ -82,7 +103,7 @@ if [ -f "$TARGET/docs/agents/kits.md" ]; then
   exit 2
 fi
 
-echo "AgenticBoilerplate -> $TARGET"
+echo "AgenticBoilerplate $VERSION -> $TARGET"
 [ "$DRYRUN" = 0 ] || echo "(dry run, nothing will change)"
 waiting=0
 for f in $OWNED $MANAGED; do
@@ -96,6 +117,8 @@ for f in $OWNED $MANAGED; do
     echo "  added    $f"
   fi
 done
+
+stamp
 
 # Claude Code reads skills only from .claude/skills.
 for s in adapt-boilerplate verify; do
