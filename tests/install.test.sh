@@ -217,7 +217,7 @@ t "says what it kept" says "$out" "kept     AGENTS.md"
 t "check reports incoming files" says "$(bash "$p/.agents/check.sh")" "incoming"
 
 # The example
-t "the example's setup is complete" bash "$ROOT/examples/task-api/scripts/check.sh"
+t "the example's setup is complete" bash "$ROOT/examples/task-api/.agents/check.sh"
 
 # The README describes what is here
 for s in "$ROOT"/.agents/skills/*/; do

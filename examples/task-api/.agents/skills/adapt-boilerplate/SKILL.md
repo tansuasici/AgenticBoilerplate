@@ -1,11 +1,11 @@
 ---
 name: adapt-boilerplate
-description: Set up AgenticBoilerplate in a new or existing project. Researches the current stack for a new project, follows the pinned versions of an existing one, fills in the agent files and chooses kits. Use when AGENTS.md says "NOT ADAPTED YET", when files are waiting in .agents/incoming, when scripts/check.sh reports placeholders, or when asked to adapt or set up the agent files for this project.
+description: Set up AgenticBoilerplate in a new or existing project. Researches the current stack for a new project, follows the pinned versions of an existing one, fills in the agent files and chooses kits. Use when AGENTS.md says "NOT ADAPTED YET", when files are waiting in .agents/incoming, when .agents/check.sh reports placeholders, or when asked to adapt or set up the agent files for this project.
 ---
 
 # Adapt the boilerplate
 
-Turn the template into an accurate description of this project. `bash scripts/check.sh` lists what is left at any point, and the job isn't finished until it passes. It checks form only, so accuracy is on you.
+Turn the template into an accurate description of this project. `bash .agents/check.sh` lists what is left at any point, and the job isn't finished until it passes. It checks form only, so accuracy is on you.
 
 If the user is working on AgenticBoilerplate itself, stop: its template is meant to stay unfilled.
 
@@ -39,7 +39,7 @@ List every rule in the old files before you merge. In your summary, show where e
 
 For each file there, merge it into the project's own file: keep the template's structure and every project rule that is still true, and remove duplicates. Then delete the incoming copy, and the folder once it's empty. If an existing rule contradicts the template, the project's rule wins; mention it in your summary. Shared rules found in `CLAUDE.md` or `GEMINI.md` move to `AGENTS.md`, leaving those files as thin as the template has them. Merge JSON settings key by key. If the project already had a `verify` skill in `.claude/skills/`, move it to `.agents/skills/verify/` and link to it from `.claude/skills/`.
 
-If the project came from the GitHub template, it also contains files that belong to the boilerplate itself. Write the number from `VERSION` to `.agents/boilerplate-version`. Then delete `VERSION`, `CHANGELOG.md`, `RELEASING.md`, `release-please-config.json`, `.release-please-manifest.json`, `package.json`, `bin/`, `get.sh`, `install.sh`, `examples/`, the logo files in `assets/`, `guides/` and `tests/install.test.sh`. Replace `README.md` with one for this project, and ask which license it should have instead of `LICENSE`.
+If the project came from the GitHub template, it also contains files that belong to the boilerplate itself. Write the number from `VERSION` to `.agents/boilerplate-version`. Then delete `VERSION`, `CHANGELOG.md`, `RELEASING.md`, `release-please-config.json`, `.release-please-manifest.json`, `package.json`, `bin/`, `get.sh`, `install.sh`, `shared-files.sums`, `examples/`, the logo files in `assets/`, `guides/` and `tests/install.test.sh`. Replace `README.md` with one for this project, and ask which license it should have instead of `LICENSE`.
 
 ## 3. Ask what the repository can't tell you
 
@@ -100,6 +100,6 @@ Look for servers the project already declares: `.mcp.json`, `.codex/config.toml`
 
 1. Delete the "NOT ADAPTED YET" notice from `AGENTS.md`.
 2. Write today's date to `.agents/rules-checked` as `YYYY-MM-DD`. The `refresh-rules` skill starts from it later.
-3. Run `bash scripts/check.sh` and fix what it reports.
+3. Run `bash .agents/check.sh` and fix what it reports.
 4. Follow the `verify` skill once, without a change, to prove its steps work.
 5. Tell the user what you filled in, each `Assumption:`, any rule conflicts, which kits and MCP servers are set up, and what you couldn't check. Ask them to read `docs/DEVELOPMENT.md`, `docs/SECURITY.md` and `docs/PRODUCT.md` in particular.
