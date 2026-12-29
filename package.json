@@ -1,6 +1,6 @@
 {
   "name": "@tansuasici/agentic-boilerplate",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "A starting point for projects built with AI coding agents: one set of rules that Claude Code, Codex, Gemini and other agents share, filled in from your own code.",
   "license": "MIT",
   "repository": {
