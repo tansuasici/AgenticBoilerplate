@@ -4,6 +4,26 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 `install.sh --update` brings a project the new shared files, but never edits the files the project filled in. When a version needs a change there, its entry says so under **For your project**.
 
+## [0.1.3](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.2...v0.1.3) (2026-12-29)
+
+
+### Features
+
+* install without Node.js, and refresh copied skills on update ([#12](https://github.com/tansuasici/AgenticBoilerplate/issues/12)) ([a7f3816](https://github.com/tansuasici/AgenticBoilerplate/commit/a7f3816b6961dd2993734d4315f664da0952dbd9))
+
+
+### Bug Fixes
+
+* close the setup gaps found in the first real project ([#13](https://github.com/tansuasici/AgenticBoilerplate/issues/13)) ([e1c4fdd](https://github.com/tansuasici/AgenticBoilerplate/commit/e1c4fddd3fe62ef10b39591ae747c3780ec61fea))
+
+### For your project
+
+Nothing here is required. After updating:
+
+* `scripts/check.sh` may now say that a kit isn't installed. Kits are installed on each machine, and `docs/agents/kits.md` has the command.
+* If the project has more than one language, check that the command table in `AGENTS.md` lists the test, lint and build commands for each.
+* If the project has an interface, check that step 4 of `.agents/skills/verify/SKILL.md` names the sizes that matter to it. Earlier versions always said phone and desktop.
+
 ## [0.1.2](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.1...v0.1.2) (2026-12-29)
 
 

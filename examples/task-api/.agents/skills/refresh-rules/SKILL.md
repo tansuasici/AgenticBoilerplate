@@ -23,14 +23,15 @@ Go through `AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/PRODUCT.md`, `docs/DESIGN.m
 | A version | Read the file that pins it |
 | A path or example file | Open it, and confirm it still shows what the rule says |
 | "Do" and "Don't" rules, structure | Search for code that follows the rule and for code that breaks it, and count both |
-| Gotchas and "Not settled" | See whether the problem or the disagreement still exists |
+| `Planned:` rules and libraries | See whether the code has them now. Missing code is expected here |
+| Gotchas and "Not settled" | See whether the problem, disagreement or open decision still exists |
 | Product and security statements | Look for features, inputs, stored data or integrations that they don't mention |
 
 Then look for what is missing: a pattern that most of the newer code follows and no rule describes, or a new part of the project that Structure doesn't list.
 
 ## 3. Decide what each difference means
 
-- **Out of date:** a fact changed, such as a path, command or version. Correct it. When a "Not settled" disagreement is gone from the code, remove the entry and anything that refers to it.
+- **Out of date:** a fact changed, such as a path, command or version. Correct it. When something marked `Planned:` is in the code, remove the mark and name an example file. When a "Not settled" disagreement is gone from the code, remove the entry and anything that refers to it.
 - **Broken in the code:** the rule still makes sense and some code ignores it. Keep the rule and report the code. Code that breaks a rule is not evidence that the rule is wrong.
 - **Replaced:** most of the code, and the newer code in particular, now does something else. Propose the new rule.
 - **Missing:** propose a rule, with an example file.
