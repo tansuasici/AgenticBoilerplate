@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "tansuasici": {
+      "source": {
+        "source": "github",
+        "repo": "tansuasici/claude-plugins"
+      }
+    }
+  }
+}

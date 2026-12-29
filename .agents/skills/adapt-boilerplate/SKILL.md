@@ -1,0 +1,97 @@
+---
+name: adapt-boilerplate
+description: Set up AgenticBoilerplate in a new or existing project. Researches the current stack for a new project, follows the pinned versions of an existing one, fills in the agent files and chooses kits. Use when AGENTS.md says "NOT ADAPTED YET", when files are waiting in .agents/incoming, when scripts/check.sh reports placeholders, or when asked to adapt or set up the agent files for this project.
+---
+
+# Adapt the boilerplate
+
+Turn the template into an accurate description of this project. `bash scripts/check.sh` lists what is left at any point, and the job isn't finished until it passes. It checks form only, so accuracy is on you.
+
+If the user is working on AgenticBoilerplate itself, stop: its template is meant to stay unfilled.
+
+## 1. Learn the project
+
+Decide which case you are in: does the project already have code or a manifest?
+
+### Existing project
+
+Read what exists: the README, manifests, CI config, directory layout, recent git history, tests, and any instructions for agents or contributors. Run the install, test, lint and build commands you find, so that you record ones that work. If running one could touch real data or services, don't run it; say so instead.
+
+Its own requirements decide. Take versions from the files that pin them (`global.json`, `*.csproj`, `package.json`, lockfiles, `pyproject.toml`, `go.mod`, CI, Dockerfiles) and follow the conventions already in the code, even where newer ones exist. Look things up in the docs for those versions, not the latest ones. Don't upgrade anything. If a version is out of support, or two files disagree, say so in your summary and leave the choice to the user.
+
+### New project
+
+1. Get the specification from the user: what it is, who it's for, where it will run, and the stack if they have one in mind. If they don't, recommend one with a reason and let them choose.
+2. Research that stack today. Your memory of versions is out of date, so use the official sources: the release and support policy, the current getting-started guide, and the current guidance on project structure, testing, linting and security. Choose the newest version with long-term support, unless the specification needs something else. Check that the main libraries support it.
+3. Check which toolchain is installed here. If the right version is missing, ask before installing it.
+4. Tell the user the versions and structure you intend to use, with the official links, and get a yes. This choice is expensive to undo.
+5. Create the smallest working project with the stack's official generator. Pin the versions in the stack's usual files, and add one real test, plus lint or format if it's standard there. Leave out features and libraries that nobody asked for.
+6. Run every command that will go in `AGENTS.md`.
+
+If you can't reach the web, say that the versions are unconfirmed and mark them `Assumption:`.
+
+## 2. Bring in existing instructions
+
+The installer never overwrites a file. Where the project already had one, the template version waits in `.agents/incoming/` under the same path.
+
+For each file there, merge it into the project's own file: keep the template's structure and every project rule that is still true, and remove duplicates. Then delete the incoming copy, and the folder once it's empty. If an existing rule contradicts the template, the project's rule wins; mention it in your summary. Shared rules found in `CLAUDE.md` or `GEMINI.md` move to `AGENTS.md`, leaving those files as thin as the template has them. Merge JSON settings key by key. If the project already had a `verify` skill in `.claude/skills/`, move it to `.agents/skills/verify/` and link to it from `.claude/skills/`.
+
+If the project came from the GitHub template, it also contains the boilerplate's own `README.md`, `install.sh`, `guides/` and `tests/install.test.sh`. Replace the README with one for this project and delete the other three.
+
+## 3. Ask what the repository can't tell you
+
+Ask only about gaps, one short round at a time, starting with what changes the most. Usually these are:
+
+- Who the product is for, and what it deliberately won't do
+- What would do real damage if it leaked or broke, and which risks are accepted
+- Where tasks are tracked
+- Which kits to use. Recommend `code-kit` for any project with code, `design-kit` if it has an interface, and `playbook-kit` if the team wants a shared process for issues, PRs and releases
+
+If nobody can answer now, write your best reading and mark it `Assumption:`, then list those in your summary. Never present a guess as a decision.
+
+## 4. Fill in the files
+
+Replace every `{{FILL: ...}}` in `AGENTS.md`, `docs/` and `.agents/skills/verify/SKILL.md`.
+
+- Write what is specific to this project. Leave out anything an agent would do anyway or can see in the code.
+- Keep `AGENTS.md` under 150 lines. It is loaded in every session.
+- If there is no user interface, delete `docs/DESIGN.md` and its row in `AGENTS.md`.
+- Write `docs/DEVELOPMENT.md` as described below.
+- Don't put project rules in `docs/agents/`. Updates replace those files.
+- In a monorepo, put rules for one package in an `AGENTS.md` inside that package.
+
+### Development rules
+
+`docs/DEVELOPMENT.md` tells agents what to do and what not to do in this codebase.
+
+**Existing project:** derive the rules from the code.
+
+1. Read several examples of each kind of file, not one, along with lint and compiler config, tests, and review comments or commits that corrected something.
+2. Write down a pattern as a rule only when most of the code follows it, and name a file that shows it. A pattern seen once is not a rule.
+3. Where the code does something in two ways, put it under "Not settled" and ask which one is right. Don't choose silently.
+4. A widespread pattern that is harmful, such as a swallowed error, is a finding for your summary, not a rule to copy.
+
+**New project:** take the rules from the structure you agreed and the stack's current official guidance. Include only what the project needs now. Don't add layers, patterns or libraries because a convention list has them.
+
+**Both:** add the "don't" rules that protect this project, such as generated files that must not be edited, dependencies that must not cross a boundary, or operations that must stay out of a request.
+
+Show the user the finished rules and ask for corrections. The kits help here if they are in use. `playbook-kit` has starting conventions for some stacks; take what fits, and check its library choices against their current status. `code-kit` can turn rules that a search can detect into automatic checks with its `constitution` skill, and `quality-audit` then measures them. Offer that once the rules are agreed.
+
+## 5. Install the kits
+
+Set each kit to `yes` or `no` in `AGENTS.md`, then follow `docs/agents/kits.md`. For Claude Code, every `yes` kit also needs `"<kit>@tansuasici": true` under `enabledPlugins` in `.claude/settings.json`. The install command adds it; add it by hand if you are another agent or the install has to wait.
+
+## 6. Set up MCP servers
+
+Look for servers the project already declares: `.mcp.json`, `.codex/config.toml`, `.agents/mcp_config.json`, `.gemini/settings.json`, `.qwen/settings.json`, `opencode.json`, or its docs. Follow `docs/agents/mcp.md`:
+
+- **Declared:** list each one in `AGENTS.md`, keep the shared definition in `.mcp.json`, and set it up for the tool you run in and any other tool the team uses.
+- **Not declared, but clearly useful** for this project's stack or services: suggest it and wait for a yes. Suggest none if nothing stands out.
+- **A secret written into one of these files:** don't copy or repeat it. Tell the user, and recommend replacing it with a variable and revoking the old value.
+
+## 7. Finish
+
+1. Delete the "NOT ADAPTED YET" notice from `AGENTS.md`.
+2. Run `bash scripts/check.sh` and fix what it reports.
+3. Follow the `verify` skill once, without a change, to prove its steps work.
+4. Tell the user what you filled in, each `Assumption:`, any rule conflicts, which kits and MCP servers are set up, and what you couldn't check. Ask them to read `docs/DEVELOPMENT.md`, `docs/SECURITY.md` and `docs/PRODUCT.md` in particular.

@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+#
+# install.sh: add AgenticBoilerplate to a project
+#
+#   bash install.sh [TARGET_DIR] [--dry-run]
+#   bash install.sh [TARGET_DIR] --update [--dry-run]
+#
+# Installing never overwrites a file. Where the project already has one, the
+# template goes to .agents/incoming/ for the adapt-boilerplate skill to merge.
+#
+#   --update    Replace only the files projects don't edit: docs/agents/, the
+#               adapt-boilerplate skill and scripts/check.sh. Stops if any of
+#               them has uncommitted changes.
+#   --dry-run   Say what would happen and change nothing
+#
+set -euo pipefail
+
+SRC="$(cd "$(dirname "$0")" && pwd)"
+TARGET="$PWD"
+DRYRUN=0
+UPDATE=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) DRYRUN=1 ;;
+    --update) UPDATE=1 ;;
+    -h | --help)
+      sed -n '3,16p' "$0" | sed 's/^# \{0,1\}//'
+      exit 0
+      ;;
+    -*)
+      echo "install: unknown option $1" >&2
+      exit 2
+      ;;
+    *) TARGET="$1" ;;
+  esac
+  shift
+done
+
+[ -d "$TARGET" ] || { echo "install: no such folder: $TARGET" >&2; exit 2; }
+TARGET="$(cd "$TARGET" && pwd)"
+[ "$SRC" != "$TARGET" ] || { echo "install: run this from, or point it at, another project" >&2; exit 2; }
+
+# Replaced by --update; projects don't edit these.
+MANAGED="docs/agents/claude.md docs/agents/codex.md docs/agents/gemini.md
+docs/agents/other-models.md docs/agents/kits.md docs/agents/mcp.md
+.agents/skills/adapt-boilerplate/SKILL.md scripts/check.sh"
+# Filled in or merged by the project.
+OWNED="AGENTS.md CLAUDE.md GEMINI.md .gemini/settings.json .claude/settings.json
+docs/PRODUCT.md docs/DEVELOPMENT.md docs/DESIGN.md docs/SECURITY.md .agents/skills/verify/SKILL.md"
+
+exists() { [ -e "$1" ] || [ -L "$1" ]; }
+copy() { # copy REL DEST_REL
+  [ "$DRYRUN" = 1 ] && return 0
+  mkdir -p "$(dirname "$TARGET/$2")"
+  cp "$SRC/$1" "$TARGET/$2"
+}
+
+if [ "$UPDATE" = 1 ]; then
+  [ -f "$TARGET/docs/agents/kits.md" ] || { echo "install: not installed here yet; run without --update" >&2; exit 2; }
+  git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
+    { echo "install: --update needs a git repository, so you can review and undo it" >&2; exit 2; }
+  # shellcheck disable=SC2086 # a list of paths without spaces
+  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED)"
+  if [ -n "$dirty" ]; then
+    echo "install: commit these first; --update would replace them:" >&2
+    echo "$dirty" >&2
+    exit 2
+  fi
+  changed=0
+  for f in $MANAGED; do
+    cmp -s "$SRC/$f" "$TARGET/$f" && continue
+    copy "$f" "$f"
+    echo "  updated  $f"
+    changed=1
+  done
+  [ "$changed" = 1 ] || echo "Already up to date."
+  exit 0
+fi
+
+if [ -f "$TARGET/docs/agents/kits.md" ]; then
+  echo "install: AgenticBoilerplate is already here. Use --update to refresh its files." >&2
+  exit 2
+fi
+
+echo "AgenticBoilerplate -> $TARGET"
+[ "$DRYRUN" = 0 ] || echo "(dry run, nothing will change)"
+waiting=0
+for f in $OWNED $MANAGED; do
+  if exists "$TARGET/$f"; then
+    if cmp -s "$SRC/$f" "$TARGET/$f"; then continue; fi
+    copy "$f" ".agents/incoming/$f"
+    echo "  kept     $f (template is in .agents/incoming/)"
+    waiting=1
+  else
+    copy "$f" "$f"
+    echo "  added    $f"
+  fi
+done
+
+# Claude Code reads skills only from .claude/skills.
+for s in adapt-boilerplate verify; do
+  link=".claude/skills/$s"
+  if exists "$TARGET/$link"; then
+    echo "  kept     $link"
+    continue
+  fi
+  if [ "$DRYRUN" = 0 ]; then
+    mkdir -p "$TARGET/.claude/skills"
+    ln -s "../../.agents/skills/$s" "$TARGET/$link" 2>/dev/null ||
+      cp -R "$TARGET/.agents/skills/$s" "$TARGET/$link"
+  fi
+  echo "  linked   $link"
+done
+
+[ "$DRYRUN" = 0 ] || exit 0
+echo
+[ "$waiting" = 0 ] || echo "Your existing files were not changed. The agent will merge the templates."
+echo "Next: open any coding agent in the project and say:"
+echo "  Follow .agents/skills/adapt-boilerplate/SKILL.md to set up this project."
