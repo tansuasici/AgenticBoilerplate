@@ -9,6 +9,8 @@ A wrong rule is worse than a missing one, because agents follow it. This checks 
 
 If `AGENTS.md` says "NOT ADAPTED YET", stop and follow `adapt-boilerplate` instead.
 
+If the user only asks what is out of date, report it and change nothing. If they name one area, check only that, and in both cases leave the date in `.agents/rules-checked` as it is.
+
 ## 1. See what changed
 
 `.agents/rules-checked` holds the date of the last check. Look at the history since then (`git log --since=<date> --stat`): new or moved folders, dependency and tooling changes, and commits that corrected or reverted something. Without a date, treat everything as unchecked.

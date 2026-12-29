@@ -17,6 +17,12 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 * keep an unfinished merge when updating ([#20](https://github.com/tansuasici/AgenticBoilerplate/issues/20)) ([a6e1075](https://github.com/tansuasici/AgenticBoilerplate/commit/a6e1075d743e26127ed8aa3c5d3051e6e8f3c01f))
 
+### For your project
+
+`verify` now matches the effort to the change. The skill became your project's own file at setup, so an update doesn't change it. To get this, add the paragraph below to `.agents/skills/verify/SKILL.md`, above step 1. Nothing else is required.
+
+> Match the effort to the change. For a small, contained change, run the tests that cover it, use it once as a user would, try the one or two inputs most likely to break it, and read the diff. Do every step in full when the change is large, hard to undo, or touches stored data, auth or an interface that others rely on.
+
 ## [0.1.5](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.4...v0.1.5) (2026-12-29)
 
 
