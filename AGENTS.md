@@ -73,6 +73,7 @@ Set up a server listed here in your own tool if it's missing. Ask before adding 
 - Find out what you can from the repository. Ask only about what it can't tell you, starting with the answer that would change the design most.
 - Go ahead without waiting for plan approval. Stop and ask before anything destructive, hard to undo, visible outside this machine, or beyond the request. That includes new dependencies, schema migrations, auth changes, and publishing or deploying.
 - If you have to depart from the agreed plan, take the conservative option and say so in your summary.
+- One agent does the task and makes all the changes. Splitting a change between agents costs more and leads to choices that don't fit together. If your tool has subagents, use them only for self-contained work that returns a short answer: a broad search, long logs or test output, independent research questions, or a fresh review of a risky change. Tell each one its goal, its limits and what to report, and check the answer before you rely on it.
 - Write for the versions under Stack. When you aren't sure how something works in that version, check its official docs rather than memory. Upgrading a version needs approval.
 - Write code that reads like the code around it. Leave unrelated problems alone and mention them.
 - Track work in {{FILL: the one place tasks live, such as GitHub Issues, Linear or tasks/todo.md}}. Don't start a second task list, even if a kit suggests one.

@@ -20,7 +20,6 @@ These notes add to `AGENTS.md`; they don't repeat it. Claude Code loads this fil
 ## While building
 
 - On long tasks, keep `implementation-notes.md` with a `Deviations` section: what forced a change from the plan, what you chose and why. Move anything lasting into `docs/` and delete the file before you finish.
-- Give broad exploration to subagents so the main context stays on the work. Do small lookups yourself.
 - When static reading can't settle a question, instrument the code, run it and read the result.
 
 ## Verifying
