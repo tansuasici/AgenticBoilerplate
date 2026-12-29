@@ -14,7 +14,12 @@ FAILS=0
 fail() { printf 'FAIL  %s\n' "$1"; FAILS=$((FAILS + 1)); }
 warn() { printf 'warn  %s\n' "$1"; }
 
-for f in AGENTS.md CLAUDE.md GEMINI.md docs/PRODUCT.md docs/DEVELOPMENT.md docs/SECURITY.md \
+# Does the project leave out Claude Code's files (install.sh --no-claude)?
+claude=yes
+[ -f .agents/no-claude ] && claude=no
+
+[ "$claude" = no ] || [ -f CLAUDE.md ] || fail "CLAUDE.md is missing"
+for f in AGENTS.md GEMINI.md docs/PRODUCT.md docs/DEVELOPMENT.md docs/SECURITY.md \
   docs/agents/claude.md docs/agents/codex.md docs/agents/gemini.md \
   docs/agents/other-models.md docs/agents/kits.md docs/agents/mcp.md .agents/skills/verify/SKILL.md; do
   [ -f "$f" ] || fail "$f is missing"
@@ -35,7 +40,7 @@ if [ -d .agents/incoming ]; then
 fi
 
 # Each tool reaches the shared instructions?
-if [ -f CLAUDE.md ]; then
+if [ "$claude" = yes ] && [ -f CLAUDE.md ]; then
   grep -q '^@AGENTS\.md' CLAUDE.md || fail "CLAUDE.md doesn't import @AGENTS.md"
   grep -q '^@docs/agents/claude\.md' CLAUDE.md || fail "CLAUDE.md doesn't import @docs/agents/claude.md"
 fi
@@ -45,6 +50,7 @@ fi
 grep -q 'AGENTS\.md' .gemini/settings.json 2>/dev/null ||
   fail ".gemini/settings.json doesn't list AGENTS.md, so Gemini CLI won't load it"
 for d in .agents/skills/*/; do
+  [ "$claude" = yes ] || break
   [ -f "${d}SKILL.md" ] || continue
   name="$(basename "$d")"
   case "$name" in adapt-boilerplate | refresh-rules | verify) ;; *) continue ;; esac
@@ -59,6 +65,7 @@ kit_installed() { # kit_installed KIT
   local skill
   case "$1" in code-kit) skill=feature-cycle ;; design-kit) skill=stress-ui ;; *) skill=playbook-process ;; esac
   [ -f ".agents/skills/$skill/SKILL.md" ] && return 0
+  [ "$claude" = yes ] || return 1
   command -v python3 >/dev/null 2>&1 || return 0 # can't tell, so don't warn
   python3 -I - "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json" "$1@tansuasici" <<'PY' 2>/dev/null
 import json, os, sys
@@ -102,6 +109,7 @@ if [ -f AGENTS.md ]; then
     used="$(printf '%s' "$row" | awk -F'|' '{ gsub(/[ \t]/, "", $4); print tolower($4) }')"
     enabled=no
     grep -qE "\"$kit@tansuasici\"[[:space:]]*:[[:space:]]*true" .claude/settings.json 2>/dev/null && enabled=yes
+    [ "$claude" = yes ] || enabled="$used" # nothing to agree with
     case "$used" in
       yes) [ "$enabled" = yes ] || fail "$kit is 'yes' in AGENTS.md but not enabled in .claude/settings.json"
         missing="$(missing_skills "$(kit_record "$kit")")"
@@ -127,6 +135,56 @@ if [ -f .mcp.json ] && [ -f AGENTS.md ] && command -v python3 >/dev/null 2>&1; t
     fail ".mcp.json isn't valid JSON"
   fi
 fi
+
+# Merging a settings file mustn't lose what the project had, or allow more. Values
+# are shown only for permissions and hooks, because others can hold secrets.
+compare_settings() { # compare_settings FILE
+  python3 -I - "$1" <<'PY'
+import json, subprocess, sys
+name = sys.argv[1]
+SHOWN = ("permissions", "sandbox", "hooks", "tools", "security", "approval_policy")
+def parse(text):
+    if not name.endswith(".toml"):
+        return json.loads(text)
+    import tomllib
+    return tomllib.loads(text)
+def settings(value, path=()):
+    if isinstance(value, (dict, list)) and value:
+        pairs = value.items() if isinstance(value, dict) else ((None, v) for v in value)
+        return set().union(*(settings(v, path + ((k,) if k is not None else ())) for k, v in pairs))
+    return {(path, json.dumps(value, ensure_ascii=False, default=str))}
+def expected(path):  # what setup itself adds
+    if path[0] == "mcpServers" or path[0] == "mcp_servers":
+        return path[-1] != "trust"
+    return (path[:2] == ("context", "fileName") or path[:2] == ("extraKnownMarketplaces", "tansuasici")
+            or path[0] == "enabledPlugins" and path[-1].endswith("@tansuasici"))
+def text(found):
+    items = sorted({".".join(p) + (" " + v[:100] if p[0].startswith(SHOWN) else "") for p, v in found})
+    return "; ".join(items[:10]) + (f"; and {len(items) - 10} more" if len(items) > 10 else "")
+old = subprocess.run(["git", "show", "HEAD:./" + name], capture_output=True, check=True).stdout.decode()
+old = settings(parse(old))
+new = settings(parse(open(name, encoding="utf-8").read()))
+lost = {s for s in old - new if s[0]}
+added = {s for s in new - old if s[0] and not expected(s[0])}
+if lost:
+    print("lost or changed since the last commit: " + text(lost))
+if added:
+    print("added since the last commit: " + text(added))
+PY
+}
+for f in .claude/settings.json .gemini/settings.json .codex/config.toml; do
+  git diff --quiet HEAD -- "$f" 2>/dev/null
+  [ $? = 1 ] || continue # the same, new, or not in git
+  if [ ! -f "$f" ]; then
+    warn "$f was in the last commit and is gone"
+  elif found="$(compare_settings "$f" 2>/dev/null)"; then
+    while read -r line; do
+      [ -z "$line" ] || warn "$f: $line"
+    done <<< "$found"
+  else
+    warn "$f changed since the last commit and couldn't be compared; check that no permission was lost or added"
+  fi
+done
 
 # Vendor advice and project rules age.
 days_since() { # days_since YYYY-MM-DD

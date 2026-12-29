@@ -2,8 +2,8 @@
 #
 # install.sh: add AgenticBoilerplate to a project
 #
-#   bash install.sh [TARGET_DIR] [--dry-run]
-#   bash install.sh [TARGET_DIR] --update [--dry-run]
+#   bash install.sh [TARGET_DIR] [--no-claude] [--dry-run]
+#   bash install.sh [TARGET_DIR] --update [--with-claude] [--dry-run]
 #   bash install.sh --version
 #
 # Installing never overwrites a file. Where the project already has one, the
@@ -14,6 +14,11 @@
 #               .agents/check.sh. One that the project changed or wrote itself
 #               stays, and the new version goes to .agents/incoming/. Stops if
 #               any has uncommitted changes.
+#   --no-claude Leave out the files only Claude Code reads: CLAUDE.md,
+#               .claude/settings.json and the links in .claude/skills/. Updates
+#               leave them out too.
+#   --with-claude
+#               With --update, add the files that --no-claude left out
 #   --dry-run   Say what would happen and change nothing
 #   --version   Print this copy's version
 #
@@ -23,18 +28,22 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 TARGET="$PWD"
 VERSION="$(cut -d' ' -f1 "$SRC/VERSION")"
 STAMP=.agents/boilerplate-version # the version a project has
+NO_CLAUDE=.agents/no-claude # there if the project leaves out Claude Code's files
 DRYRUN=0
 UPDATE=0
+CLAUDE= # or no, or add
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRYRUN=1 ;;
     --update) UPDATE=1 ;;
+    --no-claude) CLAUDE=no ;;
+    --with-claude) CLAUDE=add ;;
     --version)
       echo "$VERSION"
       exit 0
       ;;
     -h | --help)
-      sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,24p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -46,6 +55,10 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+case "$UPDATE$CLAUDE" in
+  1no) echo "install: --no-claude is for a new install; it can't be used with --update" >&2; exit 2 ;;
+  0add) echo "install: --with-claude needs --update" >&2; exit 2 ;;
+esac
 [ -d "$TARGET" ] || { echo "install: no such folder: $TARGET" >&2; exit 2; }
 TARGET="$(cd "$TARGET" && pwd)"
 [ "$SRC" != "$TARGET" ] || { echo "install: run this from, or point it at, another project" >&2; exit 2; }
@@ -58,6 +71,9 @@ docs/agents/other-models.md docs/agents/kits.md docs/agents/mcp.md
 # Filled in or merged by the project.
 OWNED="AGENTS.md CLAUDE.md GEMINI.md .gemini/settings.json .claude/settings.json
 docs/PRODUCT.md docs/DEVELOPMENT.md docs/DESIGN.md docs/SECURITY.md .agents/skills/verify/SKILL.md"
+# The part of OWNED that only Claude Code reads. docs/agents/claude.md isn't here:
+# it is for Claude models, which other tools run too.
+CLAUDE_ONLY="CLAUDE.md .claude/settings.json"
 
 exists() { [ -e "$1" ] || [ -L "$1" ]; }
 copy() { # copy REL DEST_REL
@@ -79,9 +95,23 @@ stamp() {
   echo "$VERSION" > "$TARGET/$STAMP"
 }
 
+# Copy a file the project fills in, or leave it for merging if there is one.
+add_owned() { # add_owned REL
+  if exists "$TARGET/$1"; then
+    if cmp -s "$SRC/$1" "$TARGET/$1"; then return 0; fi
+    copy "$1" ".agents/incoming/$1"
+    echo "  kept     $1 (template is in .agents/incoming/)"
+    waiting=1
+  else
+    copy "$1" "$1"
+    echo "  added    $1"
+  fi
+}
+
 # Claude Code reads skills only from .claude/skills.
 link_skills() {
   local s link
+  [ "$CLAUDE" != no ] || return 0
   for s in adapt-boilerplate refresh-rules verify; do
     link=".claude/skills/$s"
     if exists "$TARGET/$link"; then
@@ -112,7 +142,7 @@ if [ "$UPDATE" = 1 ]; then
   git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
     { echo "install: --update needs a git repository, so you can review and undo it" >&2; exit 2; }
   # shellcheck disable=SC2086 # a list of paths without spaces
-  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP" "$OLD_CHECK" .agents/incoming \
+  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP" "$NO_CLAUDE" "$OLD_CHECK" .agents/incoming \
     .claude/skills/adapt-boilerplate .claude/skills/refresh-rules)"
   if [ -n "$dirty" ]; then
     echo "install: commit these first; --update could replace them:" >&2
@@ -154,6 +184,15 @@ EOF
     echo "  updated  $OLD_CHECK (now runs .agents/check.sh)"
     changed=1
   fi
+  if [ -f "$TARGET/$NO_CLAUDE" ]; then
+    if [ "$CLAUDE" = add ]; then
+      for f in $CLAUDE_ONLY; do add_owned "$f"; done
+      [ "$DRYRUN" = 1 ] || rm "$TARGET/$NO_CLAUDE"
+      changed=1
+    else
+      CLAUDE=no
+    fi
+  fi
   link_skills
   if [ "$from" != "$VERSION" ]; then
     stamp
@@ -179,18 +218,14 @@ echo "AgenticBoilerplate $VERSION -> $TARGET"
 [ "$DRYRUN" = 0 ] || echo "(dry run, nothing will change)"
 waiting=0
 for f in $OWNED $MANAGED; do
-  if exists "$TARGET/$f"; then
-    if cmp -s "$SRC/$f" "$TARGET/$f"; then continue; fi
-    copy "$f" ".agents/incoming/$f"
-    echo "  kept     $f (template is in .agents/incoming/)"
-    waiting=1
-  else
-    copy "$f" "$f"
-    echo "  added    $f"
-  fi
+  case "$CLAUDE: $CLAUDE_ONLY " in "no:"*" $f "*) continue ;; esac
+  add_owned "$f"
 done
 
 stamp
+if [ "$CLAUDE" = no ] && [ "$DRYRUN" = 0 ]; then
+  echo "This project leaves out Claude Code's files. Updating with --with-claude adds them." > "$TARGET/$NO_CLAUDE"
+fi
 
 link_skills
 

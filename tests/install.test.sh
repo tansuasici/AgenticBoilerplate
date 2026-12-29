@@ -5,6 +5,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SUMS="$ROOT/shared-files.sums"
 eval "$(sed -n '/^MANAGED="/,/"$/p' "$ROOT/install.sh")"
+eval "$(sed -n '/^OWNED="/,/"$/p' "$ROOT/install.sh")"
 sum_line() { echo "$(tr -d '\r' < "$ROOT/$1" | cksum) $1"; }
 if [ "${1:-}" = --sums ]; then
   for f in $MANAGED; do
@@ -242,6 +243,113 @@ for s in "$ROOT"/.agents/skills/*/; do
 done
 missing="$(cd "$ROOT" && grep -oE '\]\([^)#]+\)' README.md | sed 's/^](//; s/)$//' | grep -v '^http' | while read -r f; do [ -e "$f" ] || echo "$f"; done)"
 t "README links to files that exist" test -z "$missing"
+
+# Without Claude Code
+p="$(project "no claude")"
+out="$(bash "$ROOT/install.sh" "$p" --no-claude --dry-run)"
+t "no-claude: dry run writes nothing" test -z "$(git -C "$p" status --porcelain)"
+t "no-claude: dry run doesn't list Claude Code's files" not says "$out" ".claude/"
+bash "$ROOT/install.sh" "$p" --no-claude >/dev/null
+t "no-claude: leaves out Claude Code's files" not test -e "$p/CLAUDE.md" -o -e "$p/.claude"
+t "no-claude: keeps the notes for Claude models" test -f "$p/docs/agents/claude.md"
+adapt "$p"
+sed 's/`code-kit` | no/`code-kit` | yes/' "$p/AGENTS.md" > "$p/a" && mv "$p/a" "$p/AGENTS.md"
+mkdir "$p/.agents/skills/feature-cycle" && touch "$p/.agents/skills/feature-cycle/SKILL.md"
+t "no-claude: check passes, with a kit that only other tools use" bash "$p/.agents/check.sh"
+t "no-claude: check doesn't say the kit is missing" not says "$(bash "$p/.agents/check.sh")" "isn't installed"
+rm -r "${p:?}/.agents/skills/feature-cycle"
+record '{"scope": "user"}'
+t "no-claude: a Claude Code plugin doesn't count as installed" says "$(bash "$p/.agents/check.sh")" "isn't installed here"
+record ''
+save "$p"
+bash "$ROOT/install.sh" "$p" --update >/dev/null
+t "no-claude: an update doesn't bring them back" test -z "$(git -C "$p" status --porcelain)"
+bash "$ROOT/install.sh" "$p" --update --with-claude --dry-run >/dev/null
+t "with-claude: dry run writes nothing" test -z "$(git -C "$p" status --porcelain)"
+bash "$ROOT/install.sh" "$p" --update --with-claude >/dev/null
+t "with-claude: adds the files" cmp "$ROOT/CLAUDE.md" "$p/CLAUDE.md"
+t "with-claude: adds the skill links" test -f "$p/.claude/skills/verify/SKILL.md"
+t "with-claude: check looks at them again" says "$(bash "$p/.agents/check.sh")" "not enabled in .claude/settings.json"
+t "no-claude needs a new install" not bash "$ROOT/install.sh" "$p" --update --no-claude
+t "with-claude needs --update" not bash "$ROOT/install.sh" "$p" --with-claude
+p="$(project "no claude, but its files")"
+mkdir "$p/.claude" && echo mine > "$p/CLAUDE.md" && echo '{"permissions": {"deny": ["Read(.env)"]}}' > "$p/.claude/settings.json"
+save "$p"
+bash "$ROOT/install.sh" "$p" --no-claude >/dev/null
+t "no-claude: leaves the project's own alone" git -C "$p" diff --quiet
+t "no-claude: offers nothing to merge into them" not test -e "$p/.agents/incoming"
+adapt "$p"
+t "no-claude: check accepts them as they are" bash "$p/.agents/check.sh"
+save "$p"
+bash "$ROOT/install.sh" "$p" --update --with-claude >/dev/null
+t "with-claude: offers the template next to the project's own" test -f "$p/.agents/incoming/CLAUDE.md"
+t "with-claude: doesn't change the project's own" git -C "$p" diff --quiet -- CLAUDE.md .claude
+
+# Permissions the project already had
+p="$(project "permissions")"
+mkdir -p "$p/.claude" "$p/.gemini" "$p/.codex"
+echo '{"env": {"KEY": "s3cret"}, "permissions": {"allow": ["Bash(npm test:*)"], "deny": ["Read(.env)"]}, "hooks": {"Stop": [{"hooks": [{"type": "command", "command": "mine.sh"}]}]}}' > "$p/.claude/settings.json"
+echo '{"tools": {"exclude": ["web_fetch"]}, "context": {"fileName": "GEMINI.md"}}' > "$p/.gemini/settings.json"
+echo 'approval_policy = "untrusted"' > "$p/.codex/config.toml"
+cp -R "$p" "$TMP/before"
+save "$p"
+bash "$ROOT/install.sh" "$p" >/dev/null
+t "install leaves permission files as they were" test -z "$(for f in .claude/settings.json .gemini/settings.json .codex/config.toml; do cmp "$p/$f" "$TMP/before/$f" 2>&1; done)"
+adapt "$p"
+rm -r "${p:?}/.agents/incoming" && cp "$ROOT/CLAUDE.md" "$ROOT/GEMINI.md" "$p/"
+compared() { bash "$p/.agents/check.sh" | grep 'since the last commit'; }
+if command -v python3 >/dev/null 2>&1; then
+  settle() { printf '%s\n' "$1" > "$p/.claude/settings.json"; }
+  settle '{"extraKnownMarketplaces": {"tansuasici": {"source": {"repo": "x"}}}, "enabledPlugins": {"code-kit@tansuasici": true}, "hooks": {"Stop": [{"hooks": [{"command": "mine.sh", "type": "command"}]}]}, "permissions": {"deny": ["Read(.env)"], "allow": ["Bash(npm test:*)"]}, "env": {"KEY": "s3cret"}}'
+  echo '{"tools": {"exclude": ["web_fetch"]}, "context": {"fileName": ["AGENTS.md", "GEMINI.md"]}, "mcpServers": {"tracker": {"url": "https://example.com"}}}' > "$p/.gemini/settings.json"
+  t "check is quiet about a merge that keeps everything" test -z "$(compared)"
+  settle '{"permissions": {"allow": ["Bash(npm test:*)", "Bash(rm:*)"]}, "enabledPlugins": {"other@else": true}}'
+  out="$(compared)"
+  t "check names a lost deny rule" says "$out" 'lost or changed since the last commit: env.KEY; hooks.Stop'
+  t "check names a lost hook" says "$out" 'mine.sh'
+  t "check names the lost rule itself" says "$out" 'permissions.deny "Read(.env)"'
+  t "check names an added permission" says "$out" 'permissions.allow "Bash(rm:*)"'
+  t "check names an unknown plugin" says "$out" 'enabledPlugins.other@else'
+  t "check doesn't print other values" not says "$out" 's3cret'
+  echo '{"tools": {"allowed": ["run_shell_command"]}, "context": {"fileName": ["AGENTS.md"]}, "mcpServers": {"x": {"trust": true}}}' > "$p/.gemini/settings.json"
+  out="$(compared)"
+  t "check compares Gemini CLI's settings" says "$out" 'tools.exclude "web_fetch"'
+  t "check names a trusted MCP server" says "$out" 'mcpServers.x.trust'
+  echo 'approval_policy = "never"' > "$p/.codex/config.toml"
+  t "check reports a changed Codex config" says "$(compared)" '.codex/config.toml'
+  settle '{ broken'
+  t "check says when it can't compare" says "$(compared)" "couldn't be compared"
+fi
+rm "$p/.gemini/settings.json"
+t "check says when a settings file is gone" says "$(bash "$p/.agents/check.sh")" ".gemini/settings.json was in the last commit and is gone"
+git -C "$p" checkout -q -- .claude .codex
+t "check is quiet when nothing changed" not says "$(compared)" ".claude/settings.json"
+p="$(project "no commit yet")"
+bash "$ROOT/install.sh" "$p" >/dev/null
+adapt "$p"
+t "check doesn't compare settings without a commit" not says "$(bash "$p/.agents/check.sh" 2>&1)" "last commit"
+
+# In a project made from the GitHub template, setup deletes the boilerplate's own files
+cleanup="$(grep '^If the project came from the GitHub template' "$ROOT/.agents/skills/adapt-boilerplate/SKILL.md")"
+named() { # named PATH: does the skill name it, or a folder it is in?
+  local at="$1"
+  while [ -n "$at" ]; do
+    says "$cleanup" "\`$at\`" && return 0
+    at="${at%/}"
+    case "$at" in */*) at="${at%/*}/" ;; *) at= ;; esac
+  done
+  return 1
+}
+leftovers() {
+  local f
+  git -C "$ROOT" ls-files | while read -r f; do
+    case " $OWNED $MANAGED .gitignore " in *[[:space:]]"$f"[[:space:]]*) continue ;; esac
+    case "$f" in .claude/skills/*) continue ;; esac
+    named "$f" || echo "$f"
+  done
+}
+left="$(leftovers | tr '\n' ' ')"
+t "setup deletes every file a template project doesn't need (not named: ${left:-none})" test -z "$left"
 
 # Release files agree
 for f in $MANAGED; do
