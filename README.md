@@ -1,4 +1,11 @@
-# AgenticBoilerplate
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" alt="AgenticBoilerplate logo" width="140">
+  </picture>
+</p>
+
+<h1 align="center">AgenticBoilerplate</h1>
 
 A starting point for projects built with AI coding agents. It gives every agent the same understanding of your project: what it is, how code is written there, what must not be done, and which tools to use for which work.
 
