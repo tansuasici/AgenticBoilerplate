@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-28
 
-For the person at the keyboard. An agent can't set these for itself, so they are kept out of the files agents load. The source is the maintainer's methodology page; where its parts disagree, the newer part wins.
+For the person at the keyboard. An agent can't set these for itself, so they are kept out of the files agents load.
 
 ## Everyday loop
 

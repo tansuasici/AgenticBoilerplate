@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-28
 
-Distilled from the maintainer's Claude Code methodology page. These notes add to `AGENTS.md`; they don't repeat it. Claude Code loads this file whichever model it runs. If you aren't a Claude model, read `docs/agents/other-models.md` as well, and follow that one where they differ.
+These notes add to `AGENTS.md`; they don't repeat it. Claude Code loads this file whichever model it runs. If you aren't a Claude model, read `docs/agents/other-models.md` as well, and follow that one where they differ.
 
 ## Judgment
 
