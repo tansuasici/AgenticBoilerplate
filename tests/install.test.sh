@@ -251,6 +251,10 @@ t "help shows no code" not says "$(bash "$ROOT/install.sh" --help)" "set -euo"
 t "--version prints the version" test "$(bash "$ROOT/install.sh" --version)" = "$V"
 t "manifest has the same version" grep -q "\"$V\"" "$ROOT/.release-please-manifest.json"
 t "package.json has the same version" grep -q "\"version\": \"$V\"" "$ROOT/package.json"
+for f in plugin.json .claude-plugin/plugin.json; do
+  t "$f has the same version" grep -q "\"version\": \"$V\"" "$ROOT/$f"
+  t "a release updates $f" grep -qF "\"path\": \"$f\"" "$ROOT/release-please-config.json"
+done
 t "changelog starts with this version" test "$(sed -n 's/^## \[\([0-9.]*\)\].*/\1/p' "$ROOT/CHANGELOG.md" | head -n 1)" = "$V"
 
 t "missing target is an error" not bash "$ROOT/install.sh" "$TMP/nope"
@@ -288,6 +292,16 @@ for cut in 4 6 10 14 60 400; do # bytes missing at the end
   (cd "$p" && head -c $((size - cut)) "$ROOT/get.sh" | PATH="$TMP/fake:$PATH" bash >/dev/null 2>&1)
 done
 t "get: failures and half downloads leave the project alone" test -z "$(git -C "$p" status --porcelain)"
+
+# The plugin: a copy of the repository, with the skill two folders below install.sh
+cp -R "$ROOT/." "$TMP/plugin cache"
+p="$(project "from plugin")"
+clone="$(project "from clone, for the plugin")"
+bash "$ROOT/install.sh" "$clone" >/dev/null
+bash "$TMP/plugin cache/skills/new-project/../../install.sh" "$p" >/dev/null
+t "plugin: installs the same files as a clone" diff -r --exclude=.git "$clone" "$p"
+t "plugin: its files stay out of the project" not test -e "$p/skills" -o -e "$p/plugin.json" -o -e "$p/.claude-plugin"
+t "plugin: the skill it hands over to exists" test -f "$p/.agents/skills/adapt-boilerplate/SKILL.md"
 
 # The npm package, as npx would run it
 if command -v npm >/dev/null 2>&1; then

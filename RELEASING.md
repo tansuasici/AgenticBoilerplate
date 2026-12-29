@@ -44,4 +44,4 @@ Text that agents read, such as `docs/agents/` or a skill, is the product. Changi
 
 5. Check both installs in an empty folder: the `curl` command from the README, and `npx @tansuasici/agentic-boilerplate@latest init --dry-run`
 
-The version is in `VERSION`, `package.json`, `.release-please-manifest.json` and the newest `CHANGELOG.md` heading. The tests fail if they differ. When a project needs a new file from here, `files` in `package.json` must cover it; the tests compare an install from the package with one from the clone. Keep the marker at the end of the line in `VERSION`.
+The version is in `VERSION`, `package.json`, `plugin.json`, `.claude-plugin/plugin.json`, `.release-please-manifest.json` and the newest `CHANGELOG.md` heading. The tests fail if they differ. When a project needs a new file from here, `files` in `package.json` must cover it; the tests compare an install from the package with one from the clone. Keep the marker at the end of the line in `VERSION`.
