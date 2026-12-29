@@ -1,7 +1,17 @@
 #!/usr/bin/env bash
-# Tests for install.sh and scripts/check.sh. Run: bash tests/install.test.sh
+# Tests for install.sh and .agents/check.sh. Run: bash tests/install.test.sh
+# After changing a file that updates replace: bash tests/install.test.sh --sums
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SUMS="$ROOT/shared-files.sums"
+eval "$(sed -n '/^MANAGED="/,/"$/p' "$ROOT/install.sh")"
+sum_line() { echo "$(tr -d '\r' < "$ROOT/$1" | cksum) $1"; }
+if [ "${1:-}" = --sums ]; then
+  for f in $MANAGED; do
+    grep -qxF "$(sum_line "$f")" "$SUMS" || { sum_line "$f" | tee -a "$SUMS"; }
+  done
+  exit 0
+fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "${TMP:?}"' EXIT
 N=0
@@ -35,34 +45,34 @@ t "boilerplate-only files stay out" not test -e "$p/guides"
 t "the example stays out of projects" not test -e "$p/examples"
 V="$(cut -d' ' -f1 "$ROOT/VERSION")"
 t "records the version" test "$(cat "$p/.agents/boilerplate-version")" = "$V"
-t "check fails before adaptation" not bash "$p/scripts/check.sh"
+t "check fails before adaptation" not bash "$p/.agents/check.sh"
 t "second install is refused" not bash "$ROOT/install.sh" "$p"
 adapt "$p"
-t "check passes after adaptation" bash "$p/scripts/check.sh"
-t "check says the rules were never compared" says "$(bash "$p/scripts/check.sh")" "refresh-rules"
+t "check passes after adaptation" bash "$p/.agents/check.sh"
+t "check says the rules were never compared" says "$(bash "$p/.agents/check.sh")" "refresh-rules"
 date +%Y-%m-%d > "$p/.agents/rules-checked"
-t "check is quiet after a recent comparison" not says "$(bash "$p/scripts/check.sh")" "refresh-rules"
+t "check is quiet after a recent comparison" not says "$(bash "$p/.agents/check.sh")" "refresh-rules"
 echo 2020-01-01 > "$p/.agents/rules-checked"
-t "check warns about an old comparison" says "$(bash "$p/scripts/check.sh")" "days ago"
-t "an old comparison doesn't fail the check" bash "$p/scripts/check.sh"
+t "check warns about an old comparison" says "$(bash "$p/.agents/check.sh")" "days ago"
+t "an old comparison doesn't fail the check" bash "$p/.agents/check.sh"
 echo soon > "$p/.agents/rules-checked"
-t "check catches a bad date" not bash "$p/scripts/check.sh"
+t "check catches a bad date" not bash "$p/.agents/check.sh"
 date +%Y-%m-%d > "$p/.agents/rules-checked"
 save "$p"
 
 # check.sh catches drift
 sed 's/`code-kit` | no/`code-kit` | yes/' "$p/AGENTS.md" > "$p/a" && mv "$p/a" "$p/AGENTS.md"
-t "check catches a kit that isn't enabled" not bash "$p/scripts/check.sh"
+t "check catches a kit that isn't enabled" not bash "$p/.agents/check.sh"
 printf '{"enabledPlugins": {"code-kit@tansuasici": true}}\n' > "$p/.claude/settings.json"
-t "check accepts it once enabled" bash "$p/scripts/check.sh"
+t "check accepts it once enabled" bash "$p/.agents/check.sh"
 export CLAUDE_CONFIG_DIR="$TMP/claude"
 mkdir -p "$CLAUDE_CONFIG_DIR/plugins"
 record() { printf '{"version": 2, "plugins": {"code-kit@tansuasici": [%s]}}\n' "$1" > "$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json"; }
-warns() { says "$(bash "$p/scripts/check.sh")" "isn't installed here"; }
+warns() { says "$(bash "$p/.agents/check.sh")" "isn't installed here"; }
 t "check warns when an enabled kit isn't installed" warns
 record '{"scope": "project", "projectPath": "/somewhere/else"}'
 t "check warns when it's installed for another project" warns
-t "a missing kit doesn't fail the check" bash "$p/scripts/check.sh"
+t "a missing kit doesn't fail the check" bash "$p/.agents/check.sh"
 record "{\"scope\": \"project\", \"projectPath\": \"$p\"}"
 t "check is quiet when it's installed for this project" not warns
 record '{"scope": "user"}'
@@ -72,64 +82,125 @@ mkdir "$p/.agents/skills/feature-cycle" && touch "$p/.agents/skills/feature-cycl
 t "check is quiet when another tool has its skills" not warns
 mkdir -p "$p/.agents/kits/code-kit"
 printf '%s\t%s\n' a .agents/skills/feature-cycle/SKILL.md > "$p/.agents/kits/code-kit/manifest"
-t "check is quiet when every skill in the kit's record is there" not says "$(bash "$p/scripts/check.sh")" "missing skills"
+t "check is quiet when every skill in the kit's record is there" not says "$(bash "$p/.agents/check.sh")" "missing skills"
 printf '%s\t%s\n' b .agents/skills/debug/SKILL.md c .agents/skills/pulse/SKILL.md d .agents/skills/pulse/notes.md >> "$p/.agents/kits/code-kit/manifest"
-t "check names the skills that are gone" says "$(bash "$p/scripts/check.sh")" "missing skills: debug, pulse;"
-t "a missing skill doesn't fail the check" bash "$p/scripts/check.sh"
+t "check names the skills that are gone" says "$(bash "$p/.agents/check.sh")" "missing skills: debug, pulse;"
+t "a missing skill doesn't fail the check" bash "$p/.agents/check.sh"
 rm "$p/.agents/skills/feature-cycle/SKILL.md"
 : > "$p/.agents/kits/code-kit/manifest"
-t "an empty record doesn't hide a kit that isn't installed" says "$(bash "$p/scripts/check.sh")" "isn't installed here"
+t "an empty record doesn't hide a kit that isn't installed" says "$(bash "$p/.agents/check.sh")" "isn't installed here"
 rm -r "${p:?}/.agents/kits"
 rm -r "${p:?}/.agents/skills/feature-cycle"
 echo '{"mcpServers": {"tracker": {"url": "https://example.com/mcp"}}}' > "$p/.mcp.json"
-t "check catches an undocumented MCP server" not bash "$p/scripts/check.sh"
+t "check catches an undocumented MCP server" not bash "$p/.agents/check.sh"
 echo '`tracker`: issues' >> "$p/AGENTS.md"
-t "check accepts it once documented" bash "$p/scripts/check.sh"
+t "check accepts it once documented" bash "$p/.agents/check.sh"
 rm "$p/docs/DESIGN.md"
-t "check catches a dangling reference" not bash "$p/scripts/check.sh"
+t "check catches a dangling reference" not bash "$p/.agents/check.sh"
 grep -v 'docs/DESIGN.md' "$p/AGENTS.md" > "$p/a" && mv "$p/a" "$p/AGENTS.md"
-t "a project without an interface can drop DESIGN.md" bash "$p/scripts/check.sh"
+t "a project without an interface can drop DESIGN.md" bash "$p/.agents/check.sh"
+echo '| Mobile | `apps/mobile app/AGENTS.md` |' >> "$p/AGENTS.md"
+t "check catches a package's AGENTS.md that doesn't exist" says "$(bash "$p/.agents/check.sh")" "mentions apps/mobile app/AGENTS.md, which doesn't exist"
+mkdir -p "$p/apps/mobile app" && touch "$p/apps/mobile app/AGENTS.md"
+t "check accepts it once it exists" bash "$p/.agents/check.sh"
 rm "$p/.claude/skills/verify"
-t "check catches a missing Claude skill link" not bash "$p/scripts/check.sh"
+t "check catches a missing Claude skill link" not bash "$p/.agents/check.sh"
 git -C "$p" checkout -q -- . 2>/dev/null
 
-# Update
+# Update, to a made-up next version
+NEXT="$TMP/next"
+mkdir "$NEXT"
+(cd "$ROOT" && tar -cf - --exclude=.git --exclude=examples .) | tar -xf - -C "$NEXT"
+echo "9.9.9 # next" > "$NEXT/VERSION"
+for f in docs/agents/codex.md docs/agents/mcp.md .agents/skills/refresh-rules/SKILL.md .agents/check.sh; do echo "# next" >> "$NEXT/$f"; done
 echo "project text" >> "$p/AGENTS.md"
-echo "old" > "$p/docs/agents/codex.md"
-echo "0.0.1" > "$p/.agents/boilerplate-version"
-t "update refuses uncommitted changes" not bash "$ROOT/install.sh" "$p" --update
+echo "mine" >> "$p/docs/agents/codex.md"
+t "update refuses uncommitted changes" not bash "$NEXT/install.sh" "$p" --update
 save "$p"
-bash "$ROOT/install.sh" "$p" --update --dry-run >/dev/null
+bash "$NEXT/install.sh" "$p" --update --dry-run >/dev/null
 t "update dry run writes nothing" test -z "$(git -C "$p" status --porcelain)"
-out="$(bash "$ROOT/install.sh" "$p" --update)"
-t "update says which versions" says "$out" "0.0.1 -> $V"
-t "update records the new version" test "$(cat "$p/.agents/boilerplate-version")" = "$V"
+out="$(bash "$NEXT/install.sh" "$p" --update)"
+t "update says which versions" says "$out" "$V -> 9.9.9"
+t "update records the new version" test "$(cat "$p/.agents/boilerplate-version")" = 9.9.9
+t "update refreshes shared files" cmp "$NEXT/docs/agents/mcp.md" "$p/docs/agents/mcp.md"
+t "update leaves AGENTS.md alone" grep -q "project text" "$p/AGENTS.md"
+t "update keeps a shared file the project changed" grep -qx mine "$p/docs/agents/codex.md"
+t "update says what it kept" says "$out" "kept     docs/agents/codex.md"
+t "the new version of a kept file waits in incoming" cmp "$NEXT/docs/agents/codex.md" "$p/.agents/incoming/docs/agents/codex.md"
+t "nothing else waits in incoming" test "$(find "$p/.agents/incoming" -type f | wc -l)" -eq 1
+rm -r "${p:?}/.agents/incoming"
 save "$p"
-t "a second update has nothing to do" says "$(bash "$ROOT/install.sh" "$p" --update)" "Already up to date"
+out="$(bash "$NEXT/install.sh" "$p" --update)"
+t "a second update has nothing to do" says "$out" "Already up to date"
+t "a second update doesn't offer the same file again" test -z "$(git -C "$p" status --porcelain)"
+rm "$p/docs/agents/codex.md"
+save "$p"
+bash "$NEXT/install.sh" "$p" --update >/dev/null
+t "deleting a changed file brings the shared one back" cmp "$NEXT/docs/agents/codex.md" "$p/docs/agents/codex.md"
 git -C "$p" rm -q .agents/boilerplate-version .agents/skills/refresh-rules/SKILL.md .claude/skills/refresh-rules
 save "$p"
-t "update works without a recorded version" says "$(bash "$ROOT/install.sh" "$p" --update)" "unknown -> $V"
+t "update works without a recorded version" says "$(bash "$NEXT/install.sh" "$p" --update)" "unknown -> 9.9.9"
 t "update adds and links a skill the project lacks" test -f "$p/.claude/skills/refresh-rules/SKILL.md"
-t "update refreshes managed files" cmp "$ROOT/docs/agents/codex.md" "$p/docs/agents/codex.md"
-t "update leaves AGENTS.md alone" grep -q "project text" "$p/AGENTS.md"
+p="$(project crlf)"
+bash "$ROOT/install.sh" "$p" >/dev/null
+sed 's/$/\r/' "$p/docs/agents/mcp.md" > "$p/a" && mv "$p/a" "$p/docs/agents/mcp.md"
+save "$p"
+bash "$NEXT/install.sh" "$p" --update >/dev/null
+t "Windows line endings don't count as a change" cmp "$NEXT/docs/agents/mcp.md" "$p/docs/agents/mcp.md"
 
 # Where symlinks don't work, the Claude skills are copies
 p="$(project copies)"
 bash "$ROOT/install.sh" "$p" >/dev/null
 for s in adapt-boilerplate refresh-rules verify; do
   rm "$p/.claude/skills/$s" && cp -R "$p/.agents/skills/$s" "$p/.claude/skills/$s"
-  echo "old" >> "$p/.agents/skills/$s/SKILL.md"
-  echo "old" >> "$p/.claude/skills/$s/SKILL.md"
 done
+echo "mine" >> "$p/.claude/skills/verify/SKILL.md"
 save "$p"
 echo "mine" >> "$p/.claude/skills/refresh-rules/SKILL.md"
-t "update refuses an uncommitted change in a copied skill" not bash "$ROOT/install.sh" "$p" --update
+t "update refuses an uncommitted change in a copied skill" not bash "$NEXT/install.sh" "$p" --update
 git -C "$p" checkout -q -- .
-bash "$ROOT/install.sh" "$p" --update --dry-run >/dev/null
+bash "$NEXT/install.sh" "$p" --update --dry-run >/dev/null
 t "update dry run leaves copied skills alone" test -z "$(git -C "$p" status --porcelain)"
-bash "$ROOT/install.sh" "$p" --update >/dev/null
-t "update refreshes copied skills" cmp "$ROOT/.agents/skills/refresh-rules/SKILL.md" "$p/.claude/skills/refresh-rules/SKILL.md"
-t "update leaves the project's verify skill alone" grep -q old "$p/.claude/skills/verify/SKILL.md"
+bash "$NEXT/install.sh" "$p" --update >/dev/null
+t "update refreshes copied skills" cmp "$NEXT/.agents/skills/refresh-rules/SKILL.md" "$p/.claude/skills/refresh-rules/SKILL.md"
+t "update leaves the project's verify skill alone" grep -qx mine "$p/.claude/skills/verify/SKILL.md"
+
+# A project that already had files with the same names
+p="$(project "same names")"
+mkdir -p "$p/scripts" "$p/docs/agents" "$p/.claude/skills/refresh-rules"
+echo "echo own" > "$p/scripts/check.sh"
+echo "own notes" > "$p/docs/agents/claude.md"
+echo "own skill" > "$p/.claude/skills/refresh-rules/SKILL.md"
+save "$p"
+bash "$ROOT/install.sh" "$p" >/dev/null
+t "install doesn't use the scripts folder" test -z "$(git -C "$p" status --porcelain scripts)" -a ! -e "$p/.agents/incoming/scripts"
+rm -r "${p:?}/.agents/incoming"
+save "$p"
+bash "$NEXT/install.sh" "$p" --update >/dev/null
+t "update keeps a file the project already had" test "$(cat "$p/docs/agents/claude.md")" = "own notes"
+t "update keeps the project's own scripts/check.sh" test "$(cat "$p/scripts/check.sh")" = "echo own"
+t "update keeps a Claude skill the project already had" test "$(cat "$p/.claude/skills/refresh-rules/SKILL.md")" = "own skill"
+
+# A project from before check.sh moved. The released copy is made up here.
+p="$(project "old place")"
+bash "$ROOT/install.sh" "$p" >/dev/null
+adapt "$p"
+mkdir "$p/scripts" && mv "$p/.agents/check.sh" "$p/scripts/check.sh"
+echo "$(cksum < "$p/scripts/check.sh") scripts/check.sh" >> "$NEXT/shared-files.sums"
+save "$p"
+echo "mine" >> "$p/scripts/check.sh"
+t "update refuses an uncommitted change in the old check.sh" not bash "$NEXT/install.sh" "$p" --update
+git -C "$p" checkout -q -- .
+bash "$NEXT/install.sh" "$p" --update --dry-run >/dev/null
+t "update dry run leaves the old check.sh alone" test -z "$(git -C "$p" status --porcelain)"
+bash "$NEXT/install.sh" "$p" --update >/dev/null
+t "update adds the new check.sh" cmp "$NEXT/.agents/check.sh" "$p/.agents/check.sh"
+t "the old command still runs the check" says "$(cd / && bash "$p/scripts/check.sh")" "Agent setup is complete"
+save "$p"
+rm "$p/docs/PRODUCT.md"
+t "the old command still fails when the check does" not bash "$p/scripts/check.sh"
+git -C "$p" checkout -q -- docs
+t "a second update leaves the pointer alone" says "$(bash "$NEXT/install.sh" "$p" --update)" "Already up to date"
 
 # Existing project with its own files
 p="$(project existing)"
@@ -143,7 +214,7 @@ t "existing files are untouched" test -z "$(git -C "$p" status --porcelain --unt
 t "templates wait in incoming" test -f "$p/.agents/incoming/AGENTS.md"
 t "a symlinked CLAUDE.md counts as existing" test -f "$p/.agents/incoming/CLAUDE.md"
 t "says what it kept" says "$out" "kept     AGENTS.md"
-t "check reports incoming files" says "$(bash "$p/scripts/check.sh")" "incoming"
+t "check reports incoming files" says "$(bash "$p/.agents/check.sh")" "incoming"
 
 # The example
 t "the example's setup is complete" bash "$ROOT/examples/task-api/scripts/check.sh"
@@ -156,6 +227,9 @@ missing="$(cd "$ROOT" && grep -oE '\]\([^)#]+\)' README.md | sed 's/^](//; s/)$/
 t "README links to files that exist" test -z "$missing"
 
 # Release files agree
+for f in $MANAGED; do
+  t "shared-files.sums lists $f (if not, run this with --sums)" grep -qxF "$(sum_line "$f")" "$SUMS"
+done
 t "help shows no code" not says "$(bash "$ROOT/install.sh" --help)" "set -euo"
 t "--version prints the version" test "$(bash "$ROOT/install.sh" --version)" = "$V"
 t "manifest has the same version" grep -q "\"$V\"" "$ROOT/.release-please-manifest.json"

@@ -2,7 +2,7 @@
 #
 # check.sh: is this project's agent setup complete and consistent?
 #
-#   bash scripts/check.sh
+#   bash .agents/check.sh
 #
 # Exits 0 when nothing is left to do. Warnings don't fail it. It checks form
 # only: it can't tell whether what the files say is true.
@@ -85,7 +85,7 @@ if [ -f AGENTS.md ]; then
   # Files that AGENTS.md sends agents to must exist.
   while read -r ref; do
     [ -e "$ref" ] || fail "AGENTS.md mentions $ref, which doesn't exist"
-  done < <(grep -oE '`(docs|scripts|\.agents)/[A-Za-z0-9_./-]+`' AGENTS.md | tr -d '`' | sort -u)
+  done < <(grep -oE '`((docs|scripts|\.agents)/[A-Za-z0-9_./-]+|[^`*<>{}]+/AGENTS\.md)`' AGENTS.md | tr -d '`' | sort -u)
 
   # Size. Antigravity cuts a rule file at 24,000 bytes.
   bytes="$(wc -c < AGENTS.md | tr -d ' ')"

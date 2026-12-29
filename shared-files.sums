@@ -1,0 +1,28 @@
+# Checksum (cksum, without carriage returns), size and path of every shared file ever released.
+# install.sh --update replaces a file only if it is listed here; anything else is the project's own.
+# To add the current ones: bash tests/install.test.sh --sums
+1893922297 10227 .agents/skills/adapt-boilerplate/SKILL.md
+2593975659 8435 .agents/skills/adapt-boilerplate/SKILL.md
+2989376464 8802 .agents/skills/adapt-boilerplate/SKILL.md
+3654482710 9093 .agents/skills/adapt-boilerplate/SKILL.md
+545408860 10687 .agents/skills/adapt-boilerplate/SKILL.md
+1111012535 4460 .agents/skills/refresh-rules/SKILL.md
+1363548118 3444 .agents/skills/refresh-rules/SKILL.md
+311816203 3648 .agents/skills/refresh-rules/SKILL.md
+3317782566 2246 docs/agents/claude.md
+4126645731 2350 docs/agents/claude.md
+2065466965 1245 docs/agents/codex.md
+305942567 1363 docs/agents/codex.md
+842130538 1467 docs/agents/gemini.md
+1416919251 4304 docs/agents/kits.md
+1981535569 3619 docs/agents/kits.md
+319780499 3597 docs/agents/kits.md
+1991968074 3100 docs/agents/mcp.md
+1882285732 2160 docs/agents/other-models.md
+1308141813 4543 scripts/check.sh
+1483648199 5107 scripts/check.sh
+310435901 6774 scripts/check.sh
+691651410 6044 scripts/check.sh
+3464704830 10708 .agents/skills/adapt-boilerplate/SKILL.md
+2289771267 4460 .agents/skills/refresh-rules/SKILL.md
+4239254645 6798 .agents/check.sh
