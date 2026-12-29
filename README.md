@@ -4,6 +4,8 @@
 
 <h1 align="center">AgenticBoilerplate</h1>
 
+<p align="center"><strong>One project. Any agent. The right tools for every task.</strong></p>
+
 A starting point for projects built with AI coding agents. It gives every agent the same understanding of your project: what it is, how code is written there, what must not be done, and which tools to use for which work.
 
 You install it once. The first agent you open studies your project and fills the files in, so the rules describe your codebase and not a generic one.
@@ -11,7 +13,7 @@ You install it once. The first agent you open studies your project and fills the
 ## Why use it
 
 - **One set of rules for every agent.** Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, Kimi CLI, Qwen Code and other tools that read `AGENTS.md` work from the same file.
-- **It fits any stack.** Nothing in it assumes a language or framework.
+- **It fits any stack.** It is text files and one small bash script. Your project gets no runtime, package or dependency from it.
 - **It works for new and existing projects.** Your existing files are never overwritten.
 - **It stays small.** Agents load a short main file and open the rest only when a task needs it.
 
@@ -19,20 +21,40 @@ You install it once. The first agent you open studies your project and fills the
 
 **1. Install it into your project**
 
-Run this in your project's folder. For a new project, create an empty folder first.
+Go to your project's folder, or an empty one for a new project, and run one of these. They all install the same files.
+
+With nothing but bash, curl and tar:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tansuasici/AgenticBoilerplate/main/get.sh | bash
+```
+
+With Node.js 18 or later:
 
 ```bash
 npx @tansuasici/agentic-boilerplate@latest init
 ```
 
-Add `--dry-run` to see what would happen first. It needs Node.js 18 or later and bash; on Windows, use Git Bash or WSL.
+With Bun:
 
-Without Node.js, clone this repository instead:
+```bash
+bunx @tansuasici/agentic-boilerplate@latest init
+```
+
+With pnpm:
+
+```bash
+pnpm dlx @tansuasici/agentic-boilerplate@latest init
+```
+
+From a clone, if you want to read the code first:
 
 ```bash
 git clone https://github.com/tansuasici/AgenticBoilerplate.git
 bash AgenticBoilerplate/install.sh /path/to/your/project
 ```
+
+To see what would happen without changing anything, add `--dry-run`; after `| bash`, write it as `-s -- --dry-run`. On Windows, use Git Bash or WSL.
 
 **2. Let an agent set it up**
 
@@ -128,13 +150,17 @@ Rules go out of date as the code changes. `scripts/check.sh` reminds you after 9
 Follow .agents/skills/refresh-rules/SKILL.md and tell me which rules are out of date.
 ```
 
-To get newer versions of the shared files, run this in your project:
+To get newer versions of the shared files, run one of these in your project. It doesn't matter how you installed it.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tansuasici/AgenticBoilerplate/main/get.sh | bash -s -- --update
+```
 
 ```bash
 npx @tansuasici/agentic-boilerplate@latest update
 ```
 
-If you installed from a clone, pull it and run `bash AgenticBoilerplate/install.sh /path/to/your/project --update`.
+`bunx` and `pnpm dlx` work the same way as `npx`. From a clone, pull it and add `--update` to the `install.sh` command.
 
 This replaces `docs/agents/`, the `adapt-boilerplate` and `refresh-rules` skills, and `scripts/check.sh`. It doesn't touch the files filled in for your project.
 

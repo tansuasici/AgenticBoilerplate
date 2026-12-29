@@ -87,6 +87,24 @@ t "update adds and links a skill the project lacks" test -f "$p/.claude/skills/r
 t "update refreshes managed files" cmp "$ROOT/docs/agents/codex.md" "$p/docs/agents/codex.md"
 t "update leaves AGENTS.md alone" grep -q "project text" "$p/AGENTS.md"
 
+# Where symlinks don't work, the Claude skills are copies
+p="$(project copies)"
+bash "$ROOT/install.sh" "$p" >/dev/null
+for s in adapt-boilerplate refresh-rules verify; do
+  rm "$p/.claude/skills/$s" && cp -R "$p/.agents/skills/$s" "$p/.claude/skills/$s"
+  echo "old" >> "$p/.agents/skills/$s/SKILL.md"
+  echo "old" >> "$p/.claude/skills/$s/SKILL.md"
+done
+save "$p"
+echo "mine" >> "$p/.claude/skills/refresh-rules/SKILL.md"
+t "update refuses an uncommitted change in a copied skill" not bash "$ROOT/install.sh" "$p" --update
+git -C "$p" checkout -q -- .
+bash "$ROOT/install.sh" "$p" --update --dry-run >/dev/null
+t "update dry run leaves copied skills alone" test -z "$(git -C "$p" status --porcelain)"
+bash "$ROOT/install.sh" "$p" --update >/dev/null
+t "update refreshes copied skills" cmp "$ROOT/.agents/skills/refresh-rules/SKILL.md" "$p/.claude/skills/refresh-rules/SKILL.md"
+t "update leaves the project's verify skill alone" grep -q old "$p/.claude/skills/verify/SKILL.md"
+
 # Existing project with its own files
 p="$(project existing)"
 mkdir -p "$p/.claude"
@@ -120,6 +138,39 @@ t "changelog starts with this version" test "$(sed -n 's/^## \[\([0-9.]*\)\].*/\
 
 t "missing target is an error" not bash "$ROOT/install.sh" "$TMP/nope"
 t "refuses to install into itself" not bash "$ROOT/install.sh" "$ROOT"
+
+# get.sh, with a curl that serves this copy instead of GitHub
+mkdir "$TMP/fake" "$TMP/dl"
+cp -R "$ROOT" "$TMP/dl/AgenticBoilerplate-$V"
+tar -czf "$TMP/release.tar.gz" -C "$TMP/dl" "AgenticBoilerplate-$V"
+cat > "$TMP/fake/curl" <<EOF
+#!/usr/bin/env bash
+case "\$*" in
+  *releases/latest) printf '%s' "\${LATEST-https://example.com/releases/tag/v$V}" ;;
+  *tags/v$V.tar.gz) cat "$TMP/release.tar.gz" ;;
+  *) exit 22 ;;
+esac
+EOF
+chmod +x "$TMP/fake/curl"
+get() { (cd "$1" && shift && PATH="$TMP/fake:$PATH" bash -s -- "$@" < "$ROOT/get.sh"); }
+clone="$(project "clone install")"
+p="$(project "get install")"
+bash "$ROOT/install.sh" "$clone" >/dev/null
+get "$p" --dry-run >/dev/null
+t "get: dry run writes nothing" test -z "$(git -C "$p" status --porcelain)"
+get "$p" >/dev/null
+t "get: installs the same files as a clone" diff -r --exclude=.git "$clone" "$p"
+t "get: a second install is refused" not get "$p"
+save "$p"
+t "get: update works" says "$(get "$p" --update)" "Already up to date"
+p="$(project "get failure")"
+t "get: no release is an error" not env LATEST=https://example.com/releases bash -c "cd '$p' && PATH='$TMP/fake':\$PATH bash '$ROOT/get.sh'"
+t "get: a failed download is an error" not env LATEST=https://example.com/v0.0.0 bash -c "cd '$p' && PATH='$TMP/fake':\$PATH bash '$ROOT/get.sh'"
+size="$(wc -c < "$ROOT/get.sh")"
+for cut in 4 6 10 14 60 400; do # bytes missing at the end
+  (cd "$p" && head -c $((size - cut)) "$ROOT/get.sh" | PATH="$TMP/fake:$PATH" bash >/dev/null 2>&1)
+done
+t "get: failures and half downloads leave the project alone" test -z "$(git -C "$p" status --porcelain)"
 
 # The npm package, as npx would run it
 if command -v npm >/dev/null 2>&1; then

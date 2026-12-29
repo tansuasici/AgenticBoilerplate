@@ -38,6 +38,8 @@ A kit is installed if its skills are in `.agents/skills/`. To install, run from 
 | `design-kit` | `npx @tansuasici/agentic-design-kit init --skills-only` |
 | `playbook-kit` | `npx @tansuasici/agentic-playbook-kit init --skills-only` |
 
+These commands need Node.js, or Bun with `bunx` instead of `npx`. That is for the install only: don't add either to the project for it. If the machine has neither, tell the user and carry on without the kit.
+
 The kits' older `claude-*-kit` packages are deprecated, so don't use them. Don't leave out `--skills-only` either: the full installs write their own instruction files.
 
 Add `--upgrade` to update. This adds skills and their reference docs and leaves `AGENTS.md`, `CLAUDE.md` and `GEMINI.md` alone. `design-kit` also creates `DESIGN_MAP.md`, and `playbook-kit` creates `playbook/`. Commit the result so the whole team has it. Start a new session if the skills don't show up.

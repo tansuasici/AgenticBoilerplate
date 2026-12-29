@@ -75,7 +75,16 @@ link_skills() {
   local s link
   for s in adapt-boilerplate refresh-rules verify; do
     link=".claude/skills/$s"
-    exists "$TARGET/$link" && continue
+    if exists "$TARGET/$link"; then
+      # A copy, from a system without symlinks, has to follow the shared skill.
+      if [ "$UPDATE" = 1 ] && [ "$s" != verify ] && [ ! -L "$TARGET/$link" ] &&
+        ! cmp -s "$SRC/.agents/skills/$s/SKILL.md" "$TARGET/$link/SKILL.md"; then
+        copy ".agents/skills/$s/SKILL.md" "$link/SKILL.md"
+        echo "  updated  $link"
+        changed=1
+      fi
+      continue
+    fi
     if [ "$DRYRUN" = 0 ]; then
       mkdir -p "$TARGET/.claude/skills"
       ln -s "../../.agents/skills/$s" "$TARGET/$link" 2>/dev/null ||
@@ -90,7 +99,8 @@ if [ "$UPDATE" = 1 ]; then
   git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
     { echo "install: --update needs a git repository, so you can review and undo it" >&2; exit 2; }
   # shellcheck disable=SC2086 # a list of paths without spaces
-  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP")"
+  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP" \
+    .claude/skills/adapt-boilerplate .claude/skills/refresh-rules)"
   if [ -n "$dirty" ]; then
     echo "install: commit these first; --update would replace them:" >&2
     echo "$dirty" >&2
