@@ -11,7 +11,9 @@
 #
 #   --update    Replace only the files projects don't edit: docs/agents/, the
 #               adapt-boilerplate and refresh-rules skills, and
-#               scripts/check.sh. Stops if any has uncommitted changes.
+#               .agents/check.sh. One that the project changed or wrote itself
+#               stays, and the new version goes to .agents/incoming/. Stops if
+#               any has uncommitted changes.
 #   --dry-run   Say what would happen and change nothing
 #   --version   Print this copy's version
 #
@@ -32,7 +34,7 @@ while [ $# -gt 0 ]; do
       exit 0
       ;;
     -h | --help)
-      sed -n '3,17p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '3,19p' "$0" | sed 's/^# \{0,1\}//'
       exit 0
       ;;
     -*)
@@ -48,11 +50,11 @@ done
 TARGET="$(cd "$TARGET" && pwd)"
 [ "$SRC" != "$TARGET" ] || { echo "install: run this from, or point it at, another project" >&2; exit 2; }
 
-# Replaced by --update; projects don't edit these.
+# Replaced by --update, unless the project has its own version.
 MANAGED="docs/agents/claude.md docs/agents/codex.md docs/agents/gemini.md
 docs/agents/other-models.md docs/agents/kits.md docs/agents/mcp.md
 .agents/skills/adapt-boilerplate/SKILL.md .agents/skills/refresh-rules/SKILL.md
-scripts/check.sh"
+.agents/check.sh"
 # Filled in or merged by the project.
 OWNED="AGENTS.md CLAUDE.md GEMINI.md .gemini/settings.json .claude/settings.json
 docs/PRODUCT.md docs/DEVELOPMENT.md docs/DESIGN.md docs/SECURITY.md .agents/skills/verify/SKILL.md"
@@ -62,6 +64,13 @@ copy() { # copy REL DEST_REL
   [ "$DRYRUN" = 1 ] && return 0
   mkdir -p "$(dirname "$TARGET/$2")"
   cp "$SRC/$1" "$TARGET/$2"
+}
+
+OLD_CHECK=scripts/check.sh # where check.sh was up to 0.1.4
+
+# Is FILE a released version of REL? Then the project didn't change it.
+ours() { # ours FILE REL
+  grep -qxF "$(tr -d '\r' < "$1" | cksum) $2" "$SRC/shared-files.sums"
 }
 
 stamp() {
@@ -79,6 +88,10 @@ link_skills() {
       # A copy, from a system without symlinks, has to follow the shared skill.
       if [ "$UPDATE" = 1 ] && [ "$s" != verify ] && [ ! -L "$TARGET/$link" ] &&
         ! cmp -s "$SRC/.agents/skills/$s/SKILL.md" "$TARGET/$link/SKILL.md"; then
+        if [ -f "$TARGET/$link/SKILL.md" ] && ! ours "$TARGET/$link/SKILL.md" ".agents/skills/$s/SKILL.md"; then
+          echo "  kept     $link (this project's own version)"
+          continue
+        fi
         copy ".agents/skills/$s/SKILL.md" "$link/SKILL.md"
         echo "  updated  $link"
         changed=1
@@ -99,21 +112,44 @@ if [ "$UPDATE" = 1 ]; then
   git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1 ||
     { echo "install: --update needs a git repository, so you can review and undo it" >&2; exit 2; }
   # shellcheck disable=SC2086 # a list of paths without spaces
-  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP" \
+  dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP" "$OLD_CHECK" \
     .claude/skills/adapt-boilerplate .claude/skills/refresh-rules)"
   if [ -n "$dirty" ]; then
-    echo "install: commit these first; --update would replace them:" >&2
+    echo "install: commit these first; --update could replace them:" >&2
     echo "$dirty" >&2
     exit 2
   fi
   from="$(cat "$TARGET/$STAMP" 2>/dev/null || echo unknown)"
   changed=0
+  waiting=0
   for f in $MANAGED; do
     cmp -s "$SRC/$f" "$TARGET/$f" && continue
+    if exists "$TARGET/$f" && ! { [ -f "$TARGET/$f" ] && ours "$TARGET/$f" "$f"; }; then
+      if [ "$from" = "$VERSION" ]; then # offered when this version arrived
+        echo "  kept     $f (this project's own version)"
+      else
+        copy "$f" ".agents/incoming/$f"
+        echo "  kept     $f (the new version is in .agents/incoming/)"
+        waiting=1
+      fi
+      continue
+    fi
     copy "$f" "$f"
     echo "  updated  $f"
     changed=1
   done
+  # The project's AGENTS.md may still name the old place, so leave a pointer there.
+  if [ -f "$TARGET/$OLD_CHECK" ] && ours "$TARGET/$OLD_CHECK" "$OLD_CHECK"; then
+    if [ "$DRYRUN" = 0 ]; then
+      cat > "$TARGET/$OLD_CHECK" <<'EOF'
+#!/usr/bin/env bash
+# Moved to .agents/check.sh. Delete this file once nothing refers to it.
+exec bash "$(dirname "$0")/../.agents/check.sh" "$@"
+EOF
+    fi
+    echo "  updated  $OLD_CHECK (now runs .agents/check.sh)"
+    changed=1
+  fi
   link_skills
   if [ "$from" != "$VERSION" ]; then
     stamp
@@ -122,6 +158,10 @@ if [ "$UPDATE" = 1 ]; then
     echo "  https://github.com/tansuasici/AgenticBoilerplate/blob/main/CHANGELOG.md"
   elif [ "$changed" = 0 ]; then
     echo "Already up to date ($VERSION)."
+  fi
+  if [ "$waiting" = 1 ]; then
+    echo "This project changed the files marked \"kept\", or had its own. Merge what you want"
+    echo "from .agents/incoming/, then delete that folder."
   fi
   exit 0
 fi
