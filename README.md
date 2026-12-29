@@ -61,6 +61,30 @@ In both cases it asks about what it can't work out, marks its guesses as `Assump
 bash scripts/check.sh
 ```
 
+## Example
+
+[`examples/task-api`](examples/task-api) is a small TypeScript API that an agent set up with this. Before, `docs/DEVELOPMENT.md` is an empty form:
+
+```markdown
+## Do
+
+{{FILL: one rule per line with the reason and an example file, such as ...}}
+```
+
+After, it describes that codebase:
+
+```markdown
+## Do
+
+- Check the input before looking anything up, so bad input answers 400 whether or not the record exists (`src/tasks/create-task.ts`).
+
+## Not settled
+
+- **Current time.** `createList`, `createTask` and `completeTask` take `now: Date`; `createReminder` calls `Date.now()`. Use the parameter in new code.
+```
+
+[More about the example](examples/README.md)
+
 ## What's inside
 
 | File | Purpose |

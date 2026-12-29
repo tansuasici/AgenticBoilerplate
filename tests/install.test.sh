@@ -32,6 +32,7 @@ t "adds AGENTS.md" cmp "$ROOT/AGENTS.md" "$p/AGENTS.md"
 t "Claude skill link resolves" test -f "$p/.claude/skills/verify/SKILL.md"
 t "no incoming folder when nothing clashed" not test -e "$p/.agents/incoming"
 t "boilerplate-only files stay out" not test -e "$p/guides"
+t "the example stays out of projects" not test -e "$p/examples"
 V="$(cut -d' ' -f1 "$ROOT/VERSION")"
 t "records the version" test "$(cat "$p/.agents/boilerplate-version")" = "$V"
 t "check fails before adaptation" not bash "$p/scripts/check.sh"
@@ -100,6 +101,9 @@ t "a symlinked CLAUDE.md counts as existing" test -f "$p/.agents/incoming/CLAUDE
 t "says what it kept" says "$out" "kept     AGENTS.md"
 t "check reports incoming files" says "$(bash "$p/scripts/check.sh")" "incoming"
 
+# The example
+t "the example's setup is complete" bash "$ROOT/examples/task-api/scripts/check.sh"
+
 # Release files agree
 t "help shows no code" not says "$(bash "$ROOT/install.sh" --help)" "set -euo"
 t "--version prints the version" test "$(bash "$ROOT/install.sh" --version)" = "$V"
@@ -115,6 +119,7 @@ if command -v npm >/dev/null 2>&1; then
   mkdir "$TMP/pack"
   (cd "$ROOT" && npm pack --silent --pack-destination "$TMP/pack" >/dev/null 2>&1)
   tar -xzf "$TMP/pack/"*.tgz -C "$TMP/pack"
+  t "npm: the example stays out of the package" not test -e "$TMP/pack/package/examples"
   cli="$TMP/pack/package/bin/agentic-boilerplate.js"
   clone="$(project "from clone")"
   p="$(project "from npm")"

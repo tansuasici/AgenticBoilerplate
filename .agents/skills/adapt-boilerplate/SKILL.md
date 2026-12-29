@@ -75,6 +75,8 @@ Replace every `{{FILL: ...}}` in `AGENTS.md`, `docs/` and `.agents/skills/verify
 
 **Both:** add the "don't" rules that protect this project, such as generated files that must not be edited, dependencies that must not cross a boundary, or operations that must stay out of a request.
 
+Then try to prove each rule wrong: search for code that breaks it, and fix the wording to match what you find. "Every", "always" and "never" need a search that shows it. If you recommend something the code doesn't do everywhere yet, such as a test for each error, say so and name the gaps.
+
 Show the user the finished rules and ask for corrections. The kits help here if they are in use. `playbook-kit` has starting conventions for some stacks; take what fits, and check its library choices against their current status. `code-kit` can turn rules that a search can detect into automatic checks with its `constitution` skill, and `quality-audit` then measures them. Offer that once the rules are agreed.
 
 ## 5. Install the kits
