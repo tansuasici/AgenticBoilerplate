@@ -37,9 +37,13 @@ The installer never overwrites a file. Where the project already had one, the te
 
 List every rule in the old files before you merge. In your summary, show where each one went, and ask before dropping any that isn't out of date or a duplicate.
 
-For each file there, merge it into the project's own file: keep the template's structure and every project rule that is still true, and remove duplicates. Then delete the incoming copy, and the folder once it's empty. If an existing rule contradicts the template, the project's rule wins; mention it in your summary. Shared rules found in `CLAUDE.md` or `GEMINI.md` move to `AGENTS.md`, leaving those files as thin as the template has them. Merge JSON settings key by key. If the project already had a `verify` skill in `.claude/skills/`, move it to `.agents/skills/verify/` and link to it from `.claude/skills/`.
+For each file there, merge it into the project's own file: keep the template's structure and every project rule that is still true, and remove duplicates. Then delete the incoming copy, and the folder once it's empty. If an existing rule contradicts the template, the project's rule wins; mention it in your summary. Shared rules found in `CLAUDE.md` or `GEMINI.md` move to `AGENTS.md`, leaving those files as thin as the template has them. Merge settings files key by key: keep every permission, hook and other setting the project had, and don't add or loosen a permission. If the project already had a `verify` skill in `.claude/skills/`, move it to `.agents/skills/verify/` and link to it from `.claude/skills/`.
 
-If the project came from the GitHub template, it also contains files that belong to the boilerplate itself. Write the number from `VERSION` to `.agents/boilerplate-version`. Then delete `VERSION`, `CHANGELOG.md`, `RELEASING.md`, `release-please-config.json`, `.release-please-manifest.json`, `package.json`, `bin/`, `get.sh`, `install.sh`, `shared-files.sums`, `examples/`, the logo files in `assets/`, `guides/` and `tests/install.test.sh`. Replace `README.md` with one for this project, and ask which license it should have instead of `LICENSE`.
+Run `bash .agents/check.sh` before you commit a merged settings file. It compares the file with the last commit and names each setting that was lost or added. Restore what was lost, and ask the user about anything else it names. It can't compare a file that wasn't in the last commit, so check that one yourself.
+
+If `.agents/no-claude` exists, the project does without Claude Code. Don't create `CLAUDE.md`, `.claude/settings.json` or links in `.claude/skills/`. Leave the ones the project already had as they are, and copy shared rules from its `CLAUDE.md` to `AGENTS.md` instead of moving them.
+
+If the project came from the GitHub template, it also contains files that belong to the boilerplate itself. Write the number from `VERSION` to `.agents/boilerplate-version`. Then delete `VERSION`, `CHANGELOG.md`, `RELEASING.md`, `release-please-config.json`, `.release-please-manifest.json`, `package.json`, `plugin.json`, `.claude-plugin/`, `skills/new-project/`, `bin/`, `get.sh`, `install.sh`, `shared-files.sums`, `examples/`, the logo files in `assets/`, `guides/` and `tests/install.test.sh`. Replace `README.md` with one for this project, and ask which license it should have instead of `LICENSE`.
 
 ## 3. Ask what the repository can't tell you
 
@@ -86,7 +90,7 @@ Show the user the finished rules and ask for corrections. The kits help here if 
 
 ## 5. Install the kits
 
-Set each kit to `yes` or `no` in `AGENTS.md`, then follow `docs/agents/kits.md`. For Claude Code, every `yes` kit also needs `"<kit>@tansuasici": true` under `enabledPlugins` in `.claude/settings.json`. The install command adds it; add it by hand if you are another agent or the install has to wait.
+Set each kit to `yes` or `no` in `AGENTS.md`, then follow `docs/agents/kits.md`. For Claude Code, every `yes` kit also needs `"<kit>@tansuasici": true` under `enabledPlugins` in `.claude/settings.json`. The install command adds it; add it by hand if you are another agent or the install has to wait. If `.agents/no-claude` exists, leave `.claude/settings.json` alone.
 
 ## 6. Set up MCP servers
 
