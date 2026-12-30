@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "agentic-boilerplate",
   "description": "Sets up a new or existing project so that Claude Code, Codex, Antigravity and other coding agents share one set of rules, filled in from the project itself.",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "author": {
     "name": "tansuasici",
     "url": "https://github.com/tansuasici"
