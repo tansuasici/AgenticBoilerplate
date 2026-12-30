@@ -30,3 +30,10 @@
 3646820274 2171 docs/agents/claude.md
 608315567 11534 .agents/skills/adapt-boilerplate/SKILL.md
 2263130858 9488 .agents/check.sh
+246668155 2628 docs/agents/claude.md
+933387747 1768 docs/agents/codex.md
+2601669128 1837 docs/agents/gemini.md
+99878997 2541 docs/agents/other-models.md
+2206953298 5258 .agents/skills/refresh-rules/SKILL.md
+2996371075 9682 .agents/check.sh
+2727711264 3673 .agents/updates.sh

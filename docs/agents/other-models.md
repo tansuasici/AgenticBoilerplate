@@ -4,6 +4,10 @@ Snapshot: 2026-12-29
 
 For GLM, Kimi, DeepSeek, Qwen, MiniMax, Mistral, local models and any model without its own file here, in whichever tool runs you. These notes add to `AGENTS.md`; they don't repeat it. They spell out steps that the other files leave to judgment.
 
+## Updates
+
+Your first command in every session is `bash .agents/updates.sh`, even when the user only asks a quick question. Only subagents skip it. It looks for newer versions of the boilerplate and the kits, at most once a day. If it names one, do the user's task first, then end your answer by telling them and asking whether to update. If it prints nothing, don't mention it.
+
 ## Order of work
 
 1. Settle four things: goal, context, constraints, and what must be true when it's done. Ask for what you can't find in the repository.

@@ -153,6 +153,7 @@ After, it describes that codebase:
 | `.agents/skills/verify` | How to check a change before calling it done |
 | `.agents/skills/refresh-rules` | Compares the rules with the code later on, and fixes what is out of date |
 | `.agents/check.sh` | Reports anything unfinished or inconsistent |
+| `.agents/updates.sh` | Looks for newer versions of the boilerplate and your kits |
 
 `CLAUDE.md`, `GEMINI.md`, `.claude/` and `.gemini/` lead those tools to the same instructions. Write your rules in `AGENTS.md` and `docs/`, not there.
 
@@ -184,7 +185,9 @@ Follow .agents/skills/refresh-rules/SKILL.md and tell me which rules are out of 
 
 That only reports. Ask it to refresh the rules to have them fixed too, or name one part of the project to check just that.
 
-The same skill looks for newer versions of the boilerplate and your kits. It tells you what it finds and asks before updating anything:
+Your agent also looks for newer versions of the boilerplate and your kits. When a session starts, `.agents/updates.sh` asks GitHub for the latest releases, at most once a day. It sends nothing about your project. If something is newer, the agent tells you and asks before updating. Claude Code runs it through a hook. Other agents run it because their notes say so, and may skip it for a quick question. Codex needs your permission for it, because it blocks network access by default. To turn the daily check off, add an empty `.agents/no-update-check`.
+
+You can also ask at any time:
 
 ```text
 Are there updates for the boilerplate or the kits?
@@ -202,7 +205,7 @@ npx @tansuasici/agentic-boilerplate@latest update
 
 `bunx` and `pnpm dlx` work the same way as `npx`. From a clone, pull it and add `--update` to the `install.sh` command.
 
-This replaces `docs/agents/`, the `adapt-boilerplate` and `refresh-rules` skills, and `.agents/check.sh`. It doesn't touch the files filled in for your project. If you changed one of the shared files, or already had your own file with that name, yours stays and the new version waits in `.agents/incoming/`.
+This replaces `docs/agents/`, the `adapt-boilerplate` and `refresh-rules` skills, `.agents/check.sh` and `.agents/updates.sh`. It doesn't touch the files filled in for your project. If you changed one of the shared files, or already had your own file with that name, yours stays and the new version waits in `.agents/incoming/`.
 
 Your project's version is in `.agents/boilerplate-version`. [CHANGELOG.md](CHANGELOG.md) lists what each version changed, and says so when you need to edit one of your own files.
 
