@@ -41,6 +41,7 @@ t "dry run writes nothing" test -z "$(git -C "$p" status --porcelain)"
 bash "$ROOT/install.sh" "$p" >/dev/null
 t "adds AGENTS.md" cmp "$ROOT/AGENTS.md" "$p/AGENTS.md"
 t "Claude skill link resolves" test -f "$p/.claude/skills/verify/SKILL.md"
+t "Claude Code finds the agent-structure skill" cmp "$ROOT/.agents/skills/agent-structure/SKILL.md" "$p/.claude/skills/agent-structure/SKILL.md"
 t "no incoming folder when nothing clashed" not test -e "$p/.agents/incoming"
 t "boilerplate-only files stay out" not test -e "$p/guides"
 t "the example stays out of projects" not test -e "$p/examples"
@@ -159,6 +160,15 @@ git -C "$p" rm -q .agents/boilerplate-version .agents/skills/refresh-rules/SKILL
 save "$p"
 t "update works without a recorded version" says "$(bash "$NEXT/install.sh" "$p" --update)" "unknown -> 9.9.9"
 t "update adds and links a skill the project lacks" test -f "$p/.claude/skills/refresh-rules/SKILL.md"
+p="$(project "before agent-structure")"
+bash "$ROOT/install.sh" "$p" >/dev/null
+rm -r "$p/.agents/skills/agent-structure" "$p/.claude/skills/agent-structure"
+save "$p"
+bash "$NEXT/install.sh" "$p" --update >/dev/null
+t "update brings agent-structure to a project from before it" test -f "$p/.agents/skills/agent-structure/SKILL.md"
+t "update links agent-structure for Claude Code" test -f "$p/.claude/skills/agent-structure/SKILL.md"
+rm "$p/.claude/skills/agent-structure"
+t "check notices that its link is gone" says "$(bash "$p/.agents/check.sh")" ".claude/skills/agent-structure doesn't match"
 p="$(project crlf)"
 bash "$ROOT/install.sh" "$p" >/dev/null
 sed 's/$/\r/' "$p/docs/agents/mcp.md" > "$p/a" && mv "$p/a" "$p/docs/agents/mcp.md"
@@ -169,7 +179,7 @@ t "Windows line endings don't count as a change" cmp "$NEXT/docs/agents/mcp.md" 
 # Where symlinks don't work, the Claude skills are copies
 p="$(project copies)"
 bash "$ROOT/install.sh" "$p" >/dev/null
-for s in adapt-boilerplate refresh-rules verify; do
+for s in adapt-boilerplate refresh-rules agent-structure verify; do
   rm "$p/.claude/skills/$s" && cp -R "$p/.agents/skills/$s" "$p/.claude/skills/$s"
 done
 echo "mine" >> "$p/.claude/skills/verify/SKILL.md"

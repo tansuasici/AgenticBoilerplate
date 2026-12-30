@@ -10,8 +10,8 @@
 # template goes to .agents/incoming/ for the adapt-boilerplate skill to merge.
 #
 #   --update    Replace only the files projects don't edit: docs/agents/, the
-#               adapt-boilerplate and refresh-rules skills, and
-#               check.sh and updates.sh in .agents/. One that the project
+#               adapt-boilerplate, refresh-rules and agent-structure skills,
+#               and check.sh and updates.sh in .agents/. One that the project
 #               changed or wrote itself stays, and the new version goes to
 #               .agents/incoming/. Stops if any has uncommitted changes.
 #   --no-claude Leave out the files only Claude Code reads: CLAUDE.md,
@@ -67,6 +67,7 @@ TARGET="$(cd "$TARGET" && pwd)"
 MANAGED="docs/agents/claude.md docs/agents/codex.md docs/agents/gemini.md
 docs/agents/other-models.md docs/agents/kits.md docs/agents/mcp.md
 .agents/skills/adapt-boilerplate/SKILL.md .agents/skills/refresh-rules/SKILL.md
+.agents/skills/agent-structure/SKILL.md
 .agents/check.sh .agents/updates.sh"
 # Filled in or merged by the project.
 OWNED="AGENTS.md CLAUDE.md GEMINI.md .gemini/settings.json .claude/settings.json
@@ -112,7 +113,7 @@ add_owned() { # add_owned REL
 link_skills() {
   local s link
   [ "$CLAUDE" != no ] || return 0
-  for s in adapt-boilerplate refresh-rules verify; do
+  for s in adapt-boilerplate refresh-rules agent-structure verify; do
     link=".claude/skills/$s"
     if exists "$TARGET/$link"; then
       # A copy, from a system without symlinks, has to follow the shared skill.
@@ -143,7 +144,7 @@ if [ "$UPDATE" = 1 ]; then
     { echo "install: --update needs a git repository, so you can review and undo it" >&2; exit 2; }
   # shellcheck disable=SC2086 # a list of paths without spaces
   dirty="$(git -C "$TARGET" status --porcelain --ignored -- $MANAGED "$STAMP" "$NO_CLAUDE" "$OLD_CHECK" .agents/incoming \
-    .claude/skills/adapt-boilerplate .claude/skills/refresh-rules)"
+    .claude/skills/adapt-boilerplate .claude/skills/refresh-rules .claude/skills/agent-structure)"
   if [ -n "$dirty" ]; then
     echo "install: commit these first; --update could replace them:" >&2
     echo "$dirty" >&2

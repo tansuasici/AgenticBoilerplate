@@ -106,6 +106,7 @@ Start a new session afterwards. To be sure the agent uses it, say "set this proj
 | **Code** | Creates a minimal working project with one test, a README and a `.gitignore`, and asks which license you want | Leaves your code as it is |
 | **Coding rules** | Takes them from the agreed structure and current official guidance | Links to the docs you already have, and derives the rest from your code, with an example file for each |
 | **Existing agent files** | None | Merges them and shows you where each rule went; your rules win |
+| **Agent structure** | Recommends who does what: usually one main agent and your tool's built-in helpers | Reviews the agents you already have and recommends which to keep, merge, turn into skills or remove |
 
 The agent is told to keep the permissions you already have. If a merge still drops a setting from Claude Code's, Gemini CLI's or Codex's project settings, or adds a permission, `.agents/check.sh` names it until you commit.
 
@@ -152,6 +153,7 @@ After, it describes that codebase:
 | `.agents/skills/adapt-boilerplate` | The setup procedure |
 | `.agents/skills/verify` | How to check a change before calling it done |
 | `.agents/skills/refresh-rules` | Compares the rules with the code later on, and fixes what is out of date |
+| `.agents/skills/agent-structure` | Recommends which agents the project needs, and changes them only if you agree |
 | `.agents/check.sh` | Reports anything unfinished or inconsistent |
 | `.agents/updates.sh` | Looks for newer versions of the boilerplate and your kits |
 
@@ -185,6 +187,12 @@ Follow .agents/skills/refresh-rules/SKILL.md and tell me which rules are out of 
 
 That only reports. Ask it to refresh the rules to have them fixed too, or name one part of the project to check just that.
 
+If you're not sure whether the project has too many agents, or needs another, ask:
+
+```text
+Follow .agents/skills/agent-structure/SKILL.md and recommend an agent structure.
+```
+
 Your agent also looks for newer versions of the boilerplate and your kits. When a session starts, `.agents/updates.sh` asks GitHub for the latest releases, at most once a day. It sends nothing about your project. If something is newer, the agent tells you and asks before updating. Claude Code runs it through a hook. Other agents run it because their notes say so, and may skip it for a quick question. Codex needs your permission for it, because it blocks network access by default. To turn the daily check off, add an empty `.agents/no-update-check`.
 
 You can also ask at any time:
@@ -205,7 +213,7 @@ npx @tansuasici/agentic-boilerplate@latest update
 
 `bunx` and `pnpm dlx` work the same way as `npx`. From a clone, pull it and add `--update` to the `install.sh` command.
 
-This replaces `docs/agents/`, the `adapt-boilerplate` and `refresh-rules` skills, `.agents/check.sh` and `.agents/updates.sh`. It doesn't touch the files filled in for your project. If you changed one of the shared files, or already had your own file with that name, yours stays and the new version waits in `.agents/incoming/`.
+This replaces `docs/agents/`, the `adapt-boilerplate`, `refresh-rules` and `agent-structure` skills, `.agents/check.sh` and `.agents/updates.sh`. It doesn't touch the files filled in for your project. If you changed one of the shared files, or already had your own file with that name, yours stays and the new version waits in `.agents/incoming/`.
 
 Your project's version is in `.agents/boilerplate-version`. [CHANGELOG.md](CHANGELOG.md) lists what each version changed, and says so when you need to edit one of your own files.
 
