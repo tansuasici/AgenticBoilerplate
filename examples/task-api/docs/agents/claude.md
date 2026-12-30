@@ -4,6 +4,10 @@ Snapshot: 2026-12-28
 
 These notes add to `AGENTS.md`; they don't repeat it. Claude Code loads this file whichever model it runs. If you aren't a Claude model, read `docs/agents/other-models.md` as well, and follow that one where they differ.
 
+## Updates
+
+When a session starts in Claude Code, a hook in `.claude/settings.json` runs `bash .agents/updates.sh`. If that hook isn't there, or you run in another tool, make it your first command, unless you are a subagent. It looks for newer versions of the boilerplate and the kits, at most once a day. If it names one, do the user's task first, then end your answer by telling them and asking whether to update. If it prints nothing, don't mention it.
+
 ## Judgment
 
 - Use judgment over checklists. When a written rule clearly doesn't fit the case in front of you, follow its purpose and say what you did.
