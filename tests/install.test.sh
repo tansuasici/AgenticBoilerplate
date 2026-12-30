@@ -302,6 +302,12 @@ if command -v python3 >/dev/null 2>&1; then
   settle() { printf '%s\n' "$1" > "$p/.claude/settings.json"; }
   settle '{"extraKnownMarketplaces": {"tansuasici": {"source": {"repo": "x"}}}, "enabledPlugins": {"code-kit@tansuasici": true}, "hooks": {"Stop": [{"hooks": [{"command": "mine.sh", "type": "command"}]}]}, "permissions": {"deny": ["Read(.env)"], "allow": ["Bash(npm test:*)"]}, "env": {"KEY": "s3cret"}}'
   echo '{"tools": {"exclude": ["web_fetch"]}, "context": {"fileName": ["AGENTS.md", "GEMINI.md"]}, "mcpServers": {"tracker": {"url": "https://example.com"}}}' > "$p/.gemini/settings.json"
+  python3 -I - "$p/.claude/settings.json" "$ROOT/.claude/settings.json" <<'EOF'
+import json, sys
+mine, template = (json.load(open(f)) for f in sys.argv[1:])
+mine["hooks"].update(template["hooks"])
+json.dump(mine, open(sys.argv[1], "w"))
+EOF
   t "check is quiet about a merge that keeps everything" test -z "$(compared)"
   settle '{"permissions": {"allow": ["Bash(npm test:*)", "Bash(rm:*)"]}, "enabledPlugins": {"other@else": true}}'
   out="$(compared)"
@@ -317,6 +323,8 @@ if command -v python3 >/dev/null 2>&1; then
   t "check names a trusted MCP server" says "$out" 'mcpServers.x.trust'
   echo 'approval_policy = "never"' > "$p/.codex/config.toml"
   t "check reports a changed Codex config" says "$(compared)" '.codex/config.toml'
+  settle '{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "other.sh"}]}]}}'
+  t "check names an unknown session hook" says "$(compared)" 'hooks.SessionStart.hooks.command "other.sh"'
   settle '{ broken'
   t "check says when it can't compare" says "$(compared)" "couldn't be compared"
 fi
@@ -350,6 +358,75 @@ leftovers() {
 }
 left="$(leftovers | tr '\n' ' ')"
 t "setup deletes every file a template project doesn't need (not named: ${left:-none})" test -z "$left"
+
+# The daily look for newer versions, with a curl that answers instead of GitHub
+p="$(project "updates")"
+bash "$ROOT/install.sh" "$p" >/dev/null
+adapt "$p"
+sed 's/`code-kit` | no/`code-kit` | yes/' "$p/AGENTS.md" > "$p/a" && mv "$p/a" "$p/AGENTS.md"
+echo 1.9.0 > "$p/.agents/boilerplate-version"
+save "$p"
+mkdir "$TMP/releases"
+cat > "$TMP/releases/curl" <<'EOF'
+#!/usr/bin/env bash
+echo "$*" >> "$ASKED"
+[ -z "${OFFLINE:-}" ] || exit 6
+case "$*" in
+  */AgenticBoilerplate/*) printf 'https://example.com/releases/tag/v%s' "${LATEST:-1.10.0}" ;;
+  */agentic-code-kit/*) printf 'https://example.com/releases/tag/v2.0.0' ;;
+  *) exit 22 ;;
+esac
+EOF
+chmod +x "$TMP/releases/curl"
+export ASKED="$TMP/asked"
+export XDG_CACHE_HOME="$TMP/cache"
+updates() { PATH="$TMP/releases:$PATH" bash "$p/.agents/updates.sh" "$@"; }
+asked() { : > "$ASKED"; updates "$@" >/dev/null; test -s "$ASKED"; }
+out="$(OFFLINE=1 updates)"
+t "updates: says when GitHub can't be reached" says "$out" "couldn't be reached"
+t "updates: offline isn't an error" env OFFLINE=1 PATH="$TMP/releases:$PATH" bash "$p/.agents/updates.sh"
+out="$(updates)"
+t "updates: tries again after being offline, and names 1.10.0 over 1.9.0" says "$out" "AgenticBoilerplate: 1.10.0 is out, this project has 1.9.0"
+t "updates: tells the agent to ask" says "$out" "only if they say yes"
+t "updates: looks once a day" not asked
+t "updates: says nothing the second time" test -z "$(updates)"
+t "updates: --now looks again" asked --now
+printf '2020-01-01\n' > "$(find "$XDG_CACHE_HOME" -type f)"
+t "updates: looks again on another day" asked
+t "updates: asks only for the boilerplate when no kit is installed" test "$(grep -c . "$ASKED")" = 1
+mkdir -p "$p/.agents/kits/code-kit" "$p/.agents/kits/design-kit"
+echo 1.34.0 > "$p/.agents/kits/code-kit/VERSION"
+echo 0.1.0 > "$p/.agents/kits/design-kit/VERSION"
+record "{\"scope\": \"user\", \"version\": \"1.0.0\"}, {\"scope\": \"project\", \"projectPath\": \"$p\", \"version\": \"2.0.0\"}"
+out="$(updates --now)"
+t "updates: names a kit's newer version" says "$out" "code-kit, in .agents/skills/: 2.0.0 is out, this project has 1.34.0"
+t "updates: takes the plugin installed for this project" says "$out" "code-kit, as a Claude Code plugin: 2.0.0 is the newest"
+t "updates: leaves out a kit the project doesn't use" not says "$out" "design-kit"
+touch "$p/.agents/no-claude"
+t "updates: leaves out plugins without Claude Code" not says "$(updates --now)" "plugin"
+rm "$p/.agents/no-claude"
+rm -r "$p/.agents/kits"
+record ''
+t "updates: an older release isn't an update" not says "$(LATEST=1.2.0 updates --now)" "is out"
+rm -r "$XDG_CACHE_HOME"
+echo broken > "$p/.agents/boilerplate-version"
+t "updates: says nothing at the start of a session without a version" test -z "$(updates)"
+t "updates: --now says that there is no version" says "$(updates --now)" "No installed version"
+echo 1.9.0 > "$p/.agents/boilerplate-version"
+touch "$p/.agents/no-update-check"
+t "updates: can be turned off" not asked
+rm "$p/.agents/no-update-check"
+echo x > "$XDG_CACHE_HOME"
+t "updates: works when it can't keep the date" says "$(updates 2>&1)" "is out"
+t "updates: and shows no error for that" not says "$(updates 2>&1)" "updates.sh:"
+t "updates: changes nothing in the project" test -z "$(git -C "$p" status --porcelain)"
+hook="$(sed -n 's/.*"command": "\(bash .*\)",*$/\1/p' "$p/.claude/settings.json" | sed 's/\\"/"/g')"
+rm "$XDG_CACHE_HOME"
+t "updates: Claude Code's hook runs it from any folder" says "$(cd / && CLAUDE_PROJECT_DIR="$p" PATH="$TMP/releases:$PATH" bash -c "$hook")" "1.10.0 is out"
+for f in claude codex gemini other-models; do
+  t "updates: $f.md tells the agent to look" grep -qF 'bash .agents/updates.sh' "$ROOT/docs/agents/$f.md"
+done
+unset XDG_CACHE_HOME ASKED
 
 # Release files agree
 for f in $MANAGED; do

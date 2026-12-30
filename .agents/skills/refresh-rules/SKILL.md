@@ -53,14 +53,17 @@ Don't add rules to seem thorough. "Everything is still right" is a good result.
 
 If the user only asked about updates, do just this step.
 
-Compare the installed versions with the latest releases. `https://github.com/tansuasici/<repo>/releases/latest` redirects to an address that ends in the newest version.
+Run `bash .agents/updates.sh --now`. It compares the boilerplate and each kit marked `yes` with their latest releases, and changes nothing. If a kit you expect isn't in its answer, no version of it was found here; say so.
 
-| Installed | Where its version is | Repo |
-|---|---|---|
-| This boilerplate | `.agents/boilerplate-version` | `AgenticBoilerplate` |
-| Each kit marked `yes` | In Claude Code, `claude plugin list --json`: use the entry whose `projectPath` is this project, or whose `scope` is `user`. In other tools, `.agents/kits/<kit>/VERSION` | `agentic-<kit>` |
+Tell the user what is newer and ask before updating anything. Once they say yes, start from a clean git state and update only what they agreed to:
 
-Tell the user what is newer and ask before updating anything. If you can't find an installed version, say so.
+| What | How |
+|---|---|
+| AgenticBoilerplate | `curl -fsSL https://raw.githubusercontent.com/tansuasici/AgenticBoilerplate/main/get.sh \| bash -s -- --update`, or `npx @tansuasici/agentic-boilerplate@latest update`. Then read the new entries in the [changelog](https://github.com/tansuasici/AgenticBoilerplate/blob/main/CHANGELOG.md), follow what they say under "For your project", and merge anything waiting in `.agents/incoming/` |
+| A kit in `.agents/skills/` | Its install command in `docs/agents/kits.md`, with `--upgrade` |
+| A kit as a Claude Code plugin | `claude plugin marketplace update tansuasici`, then `claude plugin update <kit>@tansuasici --scope project` from the project root; use `--scope user` if it was installed for every project |
+
+Then run `bash .agents/check.sh`, and tell the user what changed. Leave the commit to them unless they asked for it.
 
 ## 6. Finish
 

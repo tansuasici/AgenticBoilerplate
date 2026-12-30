@@ -153,9 +153,12 @@ def settings(value, path=()):
         pairs = value.items() if isinstance(value, dict) else ((None, v) for v in value)
         return set().union(*(settings(v, path + ((k,) if k is not None else ())) for k, v in pairs))
     return {(path, json.dumps(value, ensure_ascii=False, default=str))}
-def expected(path):  # what setup itself adds
+UPDATES = [json.dumps(v) for v in ("startup", "command", 15, 'bash "$CLAUDE_PROJECT_DIR/.agents/updates.sh"')]
+def expected(path, value):  # what setup itself adds
     if path[0] == "mcpServers" or path[0] == "mcp_servers":
         return path[-1] != "trust"
+    if path[:2] == ("hooks", "SessionStart"):
+        return value in UPDATES
     return (path[:2] == ("context", "fileName") or path[:2] == ("extraKnownMarketplaces", "tansuasici")
             or path[0] == "enabledPlugins" and path[-1].endswith("@tansuasici"))
 def text(found):
@@ -165,7 +168,7 @@ old = subprocess.run(["git", "show", "HEAD:./" + name], capture_output=True, che
 old = settings(parse(old))
 new = settings(parse(open(name, encoding="utf-8").read()))
 lost = {s for s in old - new if s[0]}
-added = {s for s in new - old if s[0] and not expected(s[0])}
+added = {s for s in new - old if s[0] and not expected(*s)}
 if lost:
     print("lost or changed since the last commit: " + text(lost))
 if added:

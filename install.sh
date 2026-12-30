@@ -11,9 +11,9 @@
 #
 #   --update    Replace only the files projects don't edit: docs/agents/, the
 #               adapt-boilerplate and refresh-rules skills, and
-#               .agents/check.sh. One that the project changed or wrote itself
-#               stays, and the new version goes to .agents/incoming/. Stops if
-#               any has uncommitted changes.
+#               check.sh and updates.sh in .agents/. One that the project
+#               changed or wrote itself stays, and the new version goes to
+#               .agents/incoming/. Stops if any has uncommitted changes.
 #   --no-claude Leave out the files only Claude Code reads: CLAUDE.md,
 #               .claude/settings.json and the links in .claude/skills/. Updates
 #               leave them out too.
@@ -67,7 +67,7 @@ TARGET="$(cd "$TARGET" && pwd)"
 MANAGED="docs/agents/claude.md docs/agents/codex.md docs/agents/gemini.md
 docs/agents/other-models.md docs/agents/kits.md docs/agents/mcp.md
 .agents/skills/adapt-boilerplate/SKILL.md .agents/skills/refresh-rules/SKILL.md
-.agents/check.sh"
+.agents/check.sh .agents/updates.sh"
 # Filled in or merged by the project.
 OWNED="AGENTS.md CLAUDE.md GEMINI.md .gemini/settings.json .claude/settings.json
 docs/PRODUCT.md docs/DEVELOPMENT.md docs/DESIGN.md docs/SECURITY.md .agents/skills/verify/SKILL.md"

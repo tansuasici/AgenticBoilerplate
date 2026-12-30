@@ -26,6 +26,7 @@
     "CLAUDE.md",
     "GEMINI.md",
     ".agents/check.sh",
+    ".agents/updates.sh",
     ".agents/skills/",
     ".claude/settings.json",
     ".gemini/settings.json",
