@@ -4,6 +4,13 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 `install.sh --update` brings a project the new shared files, but never edits the files the project filled in. When a version needs a change there, its entry says so under **For your project**.
 
+## [0.1.9](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.8...v0.1.9) (2026-12-30)
+
+
+### Features
+
+* look for newer versions once a day ([#29](https://github.com/tansuasici/AgenticBoilerplate/issues/29)) ([36f9c15](https://github.com/tansuasici/AgenticBoilerplate/commit/36f9c15cae97c67420bc726cae41930c3b78db66))
+
 ## [0.1.8](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.7...v0.1.8) (2026-12-29)
 
 
