@@ -11,6 +11,10 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 * support projects without Claude Code and check merged permissions ([#27](https://github.com/tansuasici/AgenticBoilerplate/issues/27)) ([342b3ce](https://github.com/tansuasici/AgenticBoilerplate/commit/342b3ceb71c117a0e052461adc6f4bf0dd902302))
 
+### For your project
+
+Nothing here is required. To leave Claude Code out of a project that is already set up, create an empty `.agents/no-claude` and delete `CLAUDE.md`, `.claude/settings.json` and the links in `.claude/skills/`, unless you still need something in them.
+
 ## [0.1.7](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.6...v0.1.7) (2026-12-29)
 
 
