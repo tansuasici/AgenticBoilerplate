@@ -27,6 +27,7 @@ Go through `AGENTS.md`, `docs/DEVELOPMENT.md`, `docs/PRODUCT.md`, `docs/DESIGN.m
 | "Do" and "Don't" rules, structure | Search for code that follows the rule and for code that breaks it, and count both |
 | `Planned:` rules and libraries | See whether the code has them now. Missing code is expected here |
 | Gotchas and "Not settled" | See whether the problem, disagreement or open decision still exists |
+| Custom agent definitions | Check the paths, commands and rules they name. If two overlap or one is no longer used, suggest the `agent-structure` skill |
 | Product and security statements | Look for features, inputs, stored data or integrations that they don't mention |
 
 Then look for what is missing: a pattern that most of the newer code follows and no rule describes, or a new part of the project that Structure doesn't list.

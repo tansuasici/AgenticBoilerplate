@@ -4,6 +4,17 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 `install.sh --update` brings a project the new shared files, but never edits the files the project filled in. When a version needs a change there, its entry says so under **For your project**.
 
+## [0.1.10](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.9...v0.1.10) (2026-12-30)
+
+
+### Features
+
+* recommend an agent structure for every project ([#31](https://github.com/tansuasici/AgenticBoilerplate/issues/31)) ([e6902d5](https://github.com/tansuasici/AgenticBoilerplate/commit/e6902d59df0afe1136d66ca8a178a9491eca7202))
+
+### For your project
+
+Nothing in your own files has to change. To have the agents you already use reviewed, ask your agent to follow `.agents/skills/agent-structure/SKILL.md`. It changes nothing without your yes.
+
 ## [0.1.9](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.8...v0.1.9) (2026-12-30)
 
 

@@ -53,7 +53,7 @@ for d in .agents/skills/*/; do
   [ "$claude" = yes ] || break
   [ -f "${d}SKILL.md" ] || continue
   name="$(basename "$d")"
-  case "$name" in adapt-boilerplate | refresh-rules | verify) ;; *) continue ;; esac
+  case "$name" in adapt-boilerplate | refresh-rules | agent-structure | verify) ;; *) continue ;; esac
   if ! cmp -s "${d}SKILL.md" ".claude/skills/$name/SKILL.md"; then
     fail ".claude/skills/$name doesn't match .agents/skills/$name (link it: ln -s ../../.agents/skills/$name .claude/skills/$name)"
   fi

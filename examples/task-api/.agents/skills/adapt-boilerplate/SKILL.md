@@ -100,10 +100,14 @@ Look for servers the project already declares: `.mcp.json`, `.codex/config.toml`
 - **Not declared, but clearly useful** for this project's stack or services: suggest it and wait for a yes. Suggest none if nothing stands out.
 - **A secret written into one of these files:** don't copy or repeat it. Tell the user, and recommend replacing it with a variable and revoking the old value.
 
-## 7. Finish
+## 7. Recommend an agent structure
+
+Follow `.agents/skills/agent-structure/SKILL.md`, for a new project too. It recommends which agents this project needs, if any beyond the main one, and what to do with those it already has. Show the recommendation even when nobody can answer now, and change no agent without a yes.
+
+## 8. Finish
 
 1. Delete the "NOT ADAPTED YET" notice from `AGENTS.md`.
 2. Write today's date to `.agents/rules-checked` as `YYYY-MM-DD`. The `refresh-rules` skill starts from it later.
 3. Run `bash .agents/check.sh` and fix what it reports.
 4. Follow the `verify` skill once, without a change, to prove its steps work.
-5. Tell the user what you filled in, each `Assumption:`, any rule conflicts, which kits and MCP servers are set up, and what you couldn't check. Ask them to read `docs/DEVELOPMENT.md`, `docs/SECURITY.md` and `docs/PRODUCT.md` in particular.
+5. Tell the user what you filled in, each `Assumption:`, any rule conflicts, which kits and MCP servers are set up, the agent structure you recommend, and what you couldn't check. Ask them to read `docs/DEVELOPMENT.md`, `docs/SECURITY.md` and `docs/PRODUCT.md` in particular.
