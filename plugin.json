@@ -2,5 +2,5 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "agentic-boilerplate",
   "description": "Sets up a new or existing project so that Claude Code, Codex, Antigravity and other coding agents share one set of rules, filled in from the project itself.",
-  "version": "0.1.8"
+  "version": "0.1.9"
 }

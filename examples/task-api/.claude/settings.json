@@ -9,5 +9,19 @@
         "repo": "tansuasici/agentic-plugins"
       }
     }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.agents/updates.sh\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
   }
 }

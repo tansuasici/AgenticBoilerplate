@@ -4,6 +4,34 @@ What changed in each version of AgenticBoilerplate. Versions follow [Semantic Ve
 
 `install.sh --update` brings a project the new shared files, but never edits the files the project filled in. When a version needs a change there, its entry says so under **For your project**.
 
+## [0.1.9](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.8...v0.1.9) (2026-12-30)
+
+
+### Features
+
+* look for newer versions once a day ([#29](https://github.com/tansuasici/AgenticBoilerplate/issues/29)) ([36f9c15](https://github.com/tansuasici/AgenticBoilerplate/commit/36f9c15cae97c67420bc726cae41930c3b78db66))
+
+### For your project
+
+If you use Claude Code, add this hook to `.claude/settings.json`, so that it looks for newer versions when a session starts. If the file already has `hooks` or `SessionStart`, add to them instead of replacing them. Without the hook, Claude Code may skip the check for quick questions. Other agents need nothing.
+
+```json
+"hooks": {
+  "SessionStart": [
+    {
+      "matcher": "startup",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "bash \"$CLAUDE_PROJECT_DIR/.agents/updates.sh\"",
+          "timeout": 15
+        }
+      ]
+    }
+  ]
+}
+```
+
 ## [0.1.8](https://github.com/tansuasici/AgenticBoilerplate/compare/v0.1.7...v0.1.8) (2026-12-29)
 
 
